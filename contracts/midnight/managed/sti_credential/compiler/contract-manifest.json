@@ -1,0 +1,119 @@
+{
+  "manifest-version": "1",
+  "compiler-version": "0.36.1",
+  "compiler-commit": "7fa3a117c5e7efe9d2c51da04263e5f0b3509144",
+  "language-version": "0.28.0",
+  "runtime-version": "0.21.0",
+  "compiler": {
+    "type": "directory",
+    "contract-info.json": {
+      "type": "file",
+      "size": 6073,
+      "hash": "d075ab00b509f71e293bbd7e7bcf9dbff5db58444042593090b97818c26401f1"
+    }
+  },
+  "contract": {
+    "type": "directory",
+    "index.d.ts": {
+      "type": "file",
+      "size": 6347,
+      "hash": "dc38cd30a88a79be24e7fb549ef4b37a1cf3d4278a67f322c1b6a1c10a68fa41"
+    },
+    "index.js": {
+      "type": "file",
+      "size": 98947,
+      "hash": "4cd4538cf066000b89f5279fa3dbfd6cca4b6fd549953f5dfb7a646c12e38361"
+    },
+    "index.js.map": {
+      "type": "file",
+      "size": 3966,
+      "hash": "83800b7f3d9cbb5659b0b79a812937e4c8ce277224f75b55060e4e013407908c"
+    }
+  },
+  "zkir": {
+    "type": "directory",
+    "anchorCredentialCommitment.bzkir": {
+      "type": "file",
+      "size": 628,
+      "hash": "aa74f82b874792ea9a5c51ed8573e7c66f36aad5fbf4575a37dd9638663daebf"
+    },
+    "anchorCredentialCommitment.zkir": {
+      "type": "file",
+      "size": 1906,
+      "hash": "0dcfdd12611ac23d59a54c356853d2efdfcc733e113ada0dcf518213b7fc7117"
+    },
+    "revokeCredential.bzkir": {
+      "type": "file",
+      "size": 279,
+      "hash": "b55092be4f51b25e64ca17d8ac8571171633849d84bd5f132b8bf802bbea7ce1"
+    },
+    "revokeCredential.zkir": {
+      "type": "file",
+      "size": 837,
+      "hash": "eaf533c2055dfaf6314ec525f51b3520ee43b5244a0f4135bfad4106a8d740cc"
+    },
+    "setClinicStatus.bzkir": {
+      "type": "file",
+      "size": 311,
+      "hash": "fdb02295c16d5e26c10dad1c183487291aca95fe8d1c754152171ae617ca4739"
+    },
+    "setClinicStatus.zkir": {
+      "type": "file",
+      "size": 972,
+      "hash": "ed55d0c6f18f958f93af097fa4aa33a1add6e1f48ae168358963e7f2a24faf4e"
+    },
+    "verifyCredentialPredicate.bzkir": {
+      "type": "file",
+      "size": 3461,
+      "hash": "4f2878f61d77cca56f3c94e654a85e8e18d08205e7092a0621e22fe927e06aa7"
+    },
+    "verifyCredentialPredicate.zkir": {
+      "type": "file",
+      "size": 11558,
+      "hash": "cb9114a8596d6fb24c5a198fe077c97347dacbb6ac9717f3ac9d9c96604d6b01"
+    }
+  },
+  "keys": {
+    "type": "directory",
+    "anchorCredentialCommitment.prover": {
+      "type": "file",
+      "size": 224580,
+      "hash": "618a5c222101f211b77bb1a62fbe9e2e16d7b8d7423c16702911162e99691ad6"
+    },
+    "anchorCredentialCommitment.verifier": {
+      "type": "file",
+      "size": 1353,
+      "hash": "6a274e671ef0b5f536e256437823e79bc3f870ae897b1a9fdbdd518a7397976f"
+    },
+    "revokeCredential.prover": {
+      "type": "file",
+      "size": 224231,
+      "hash": "dbf71674be94d386e2ae0254b2622124311079826ad80a7225189ae58f4542b4"
+    },
+    "revokeCredential.verifier": {
+      "type": "file",
+      "size": 1353,
+      "hash": "4385dda9ef81d6d5e3a0a96985ffe4ff43b7c3d9e11edbf2d080cbe9e585d505"
+    },
+    "setClinicStatus.prover": {
+      "type": "file",
+      "size": 224263,
+      "hash": "9cfab27608922aec965b74d94b518f6a1b8620174b4d71ab6d368d438aa23194"
+    },
+    "setClinicStatus.verifier": {
+      "type": "file",
+      "size": 1353,
+      "hash": "7987e2f19b7c2ef85a5f6d43fc79bdc374e67fed9e043325c65ba86f76a4905c"
+    },
+    "verifyCredentialPredicate.prover": {
+      "type": "file",
+      "size": 45096597,
+      "hash": "371525d64ce88b286317bdcad146bad6c417c1a116556396712eb837ddc6a733"
+    },
+    "verifyCredentialPredicate.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "760540a0e910462e025cdedca09bfb69ac1e02f66ee7e2cbf6498de3826b4056"
+    }
+  }
+}

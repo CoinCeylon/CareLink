@@ -1,0 +1,9 @@
+{
+  "name": "STI/STD ZK Patient Wallet",
+  "short_name": "ZK Health Wallet",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "description": "Privacy-preserving STI/STD per-test certificates and Midnight ZK proof wallet"
+}

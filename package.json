@@ -1,0 +1,32 @@
+{
+  "name": "sti-zk-midnight-cardano",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-Preserving STI/STD ZK Credential & Clinic Operations System (Midnight + Cardano)",
+  "scripts": {
+    "start": "node scripts/start-all.mjs",
+    "start:prod": "node server/prod.mjs",
+    "server": "node server/index.mjs",
+    "client:authority": "node client-authority/server.mjs",
+    "client:clinic": "node client-clinic/server.mjs",
+    "client:patient": "node client-patient/server.mjs",
+    "client:verifier": "node client-verifier/server.mjs",
+    "client:telemetry": "node client-telemetry/server.mjs",
+    "seed": "node scripts/seed.mjs",
+    "test": "node --test tests/e2e.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@lucid-evolution/lucid": "^0.8.9",
+    "@midnight-ntwrk/compact-runtime": "^0.21.0",
+    "@midnight-ntwrk/midnight-js-contracts": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-http-client-proof-provider": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-network-id": "^4.1.1",
+    "@midnight-ntwrk/midnight-js-node-zk-config-provider": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-types": "^5.0.1"
+  }
+}

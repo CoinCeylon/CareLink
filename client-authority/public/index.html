@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Governance &amp; Registry — Administration Console</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <!-- Google-Style Administrator Sign-In Gate -->
+  <section id="auth-gate" class="container" style="max-width: 460px; padding-top: 56px;">
+    <div class="card" style="padding: 32px;">
+      <span class="brand-badge">RESTRICTED · ADMINISTRATION</span>
+      <h2 style="margin: 14px 0 6px; font-size: 22px;">Sign in to Health Governance</h2>
+      <p class="subtitle">Authorized health board administrators only.</p>
+      <div class="hint-box" style="margin-bottom: 18px;">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Demo Admin Account:</strong> <code>admin</code> / <code>Admin@2026</code>
+          <div style="margin-top:8px;">
+            <button type="button" id="btn-fill-admin" class="chip-btn">Fill Demo Admin Credentials</button>
+          </div>
+        </div>
+      </div>
+      <form id="form-login">
+        <label for="login-username">Administrator Username</label>
+        <input id="login-username" value="admin" autocomplete="username" required />
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" placeholder="Enter password" autocomplete="current-password" required />
+        <button type="submit" class="btn" style="width: 100%; margin-top: 4px;">Sign In to Governance Console</button>
+      </form>
+    </div>
+  </section>
+
+  <main id="app-workspace" class="container" style="display: none;">
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="clinics">Clinic Registry</button>
+      <button class="tab-btn" data-tab="onboard">Onboard New Clinic</button>
+      <button class="tab-btn" data-tab="governance">Contract &amp; Audit Log</button>
+    </div>
+
+    <!-- TAB 1: CLINIC REGISTRY -->
+    <div class="tab-panel active" data-panel="clinics">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Governance Tip:</strong> Only clinics marked <strong>ACTIVE</strong> on Midnight can issue valid STD certificates. Use <strong>Sync to Midnight</strong> to publish pre-seeded clinics to your deployed Midnight Preprod contract, or <strong>Suspend / Revoke</strong> to immediately block compromised keys.
+        </div>
+      </div>
+
+      <div id="deploy-alert-banner"></div>
+      <div class="grid-3" id="authority-stats" style="margin-bottom: 20px;"></div>
+
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Trusted Clinic Registry</h2>
+            <p class="subtitle" style="margin-bottom:8px;">Manage authorized testing clinics, rotate Ed25519 issuer keys, and control active status on-chain.</p>
+          </div>
+          <input id="search-clinics" class="search-input" placeholder="Filter clinics by ID, name, or status..." />
+        </div>
+        <div id="registry-receipt"></div>
+        <div style="overflow-x: auto; margin-top: 12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Clinic ID</th>
+                <th>Clinic Name</th>
+                <th>Issuer Pub Key</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th>Governance Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clinic-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: ONBOARD NEW CLINIC -->
+    <div class="tab-panel" data-panel="onboard">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Onboarding Hint:</strong> Registering a clinic generates a fresh Ed25519 signing keypair, registers the public key as <strong>ACTIVE</strong> on Midnight Preprod, and initializes numeric kit/telemetry counters. Make sure your Midnight contract is deployed first under the <strong>Contract &amp; Audit Log</strong> tab.
+        </div>
+      </div>
+
+      <section class="card" style="max-width: 760px;">
+        <h2>Onboard &amp; Authorize New Clinic</h2>
+        <p class="subtitle">Verify clinic accreditation and register its cryptographic issuer identity.</p>
+        <form id="form-onboard">
+          <div class="row">
+            <div>
+              <label for="clinic_id">Clinic ID</label>
+              <input id="clinic_id" placeholder="e.g. clinic_lk_035" required />
+              <div class="field-hint">Unique lowercase identifier used across Midnight &amp; Cardano.</div>
+            </div>
+            <div>
+              <label for="location">City / Region</label>
+              <input id="location" placeholder="e.g. Kandy, Sri Lanka" value="Kandy, Sri Lanka" />
+            </div>
+          </div>
+          <label for="clinic_name">Official Clinic Name</label>
+          <input id="clinic_name" placeholder="e.g. Kandy Teaching Hospital STD Clinic" required />
+          <label for="clinic_password">Initial Clinic Staff Login Password</label>
+          <input id="clinic_password" placeholder="e.g. Clinic@035 (leave blank to auto-generate)" />
+          <div class="field-hint">Provisions a separate, isolated login account (username = Clinic ID) for this clinic's staff.</div>
+          <div class="row">
+            <div>
+              <label for="operator">Governance Operator / Multi-Sig ID</label>
+              <input id="operator" value="authority_multisig_01" required />
+            </div>
+            <div>
+              <label for="mfa_code">Hardware MFA Approval Code</label>
+              <input id="mfa_code" value="842910" required />
+            </div>
+          </div>
+          <button type="submit" class="btn">Register Clinic On-Chain</button>
+        </form>
+        <div id="onboard-receipt"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: CONTRACT & AUDIT LOG -->
+    <div class="tab-panel" data-panel="governance">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>One-Time Contract Setup:</strong> Click <strong>Deploy STI Contract Live to Midnight Preprod</strong> once with your 1AM Wallet connected. All future clinic registrations and certificate anchors will use this live contract address.
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>Midnight Compact Contract Status</h2>
+        <p class="subtitle">Stores clinic public keys, salted credential commitments, and nullifiers — strictly zero patient PII.</p>
+        <div id="contract-info" class="mono" style="font-size: 12.5px; color: var(--muted); line-height: 2;"></div>
+        <div style="margin-top: 16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="btn-deploy-midnight" class="btn">Deploy STI Contract Live to Midnight Preprod</button>
+          <button id="btn-reset-demo" class="btn-danger">Reset All Demo Data</button>
+        </div>
+        <div id="deploy-receipt"></div>
+      </section>
+
+      <section class="card">
+        <h2>Immutable Governance Audit Log</h2>
+        <p class="subtitle">Every onboarding, key rotation, and status change with direct Midnight &amp; Cardano block inspectors.</p>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Clinic ID</th>
+                <th>Operator</th>
+                <th>Issuer Key</th>
+                <th>Midnight / Cardano Blocks</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

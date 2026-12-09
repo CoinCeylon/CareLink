@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinic Operations Console</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <!-- Google-Style Isolated Clinic Staff Sign-In Gate -->
+  <section id="auth-gate" class="container" style="max-width: 480px; padding-top: 56px;">
+    <div class="card" style="padding: 32px;">
+      <span class="brand-badge">CLINIC STAFF PORTAL</span>
+      <h2 style="margin: 14px 0 6px; font-size: 22px;">Sign in to Your Clinic Workspace</h2>
+      <p class="subtitle">Each clinic has an isolated account. Staff can only access their own clinic's bookings, inventory, and certificate issuance.</p>
+      <div class="hint-box" style="margin-bottom: 18px;">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Quick Demo Clinic Logins:</strong>
+          <div class="chip-row" style="margin: 8px 0 4px;">
+            <button type="button" class="chip-btn" data-fill-clinic="clinic_lk_014" data-fill-pass="Clinic@014">Kurunegala (014)</button>
+            <button type="button" class="chip-btn" data-fill-clinic="clinic_lk_022" data-fill-pass="Clinic@022">Colombo (022)</button>
+          </div>
+          <span style="font-size:11.5px;">Newly onboarded clinics use their Clinic ID &amp; assigned password.</span>
+        </div>
+      </div>
+      <form id="form-login">
+        <label for="login-username">Clinic Username (Clinic ID)</label>
+        <input id="login-username" placeholder="e.g. clinic_lk_014" autocomplete="username" required />
+        <label for="login-password">Clinic Password</label>
+        <input id="login-password" type="password" placeholder="Enter clinic password" autocomplete="current-password" required />
+        <button type="submit" class="btn" style="width: 100%; margin-top: 4px;">Sign In to Clinic Console</button>
+      </form>
+    </div>
+  </section>
+
+  <main id="app-workspace" class="container" style="display: none;">
+    <!-- Locked Clinic Identity Banner (No Cross-Clinic Switcher!) -->
+    <section class="card" style="padding: 16px 22px; margin-bottom: 18px;">
+      <div class="row" style="align-items: center;">
+        <div>
+          <div class="stat-label">Authenticated Clinic Workspace</div>
+          <div id="active-clinic-title" style="font-size: 18px; font-weight: 700; margin-top: 2px;">—</div>
+        </div>
+        <div id="clinic-status-banner" style="text-align: right;"></div>
+      </div>
+    </section>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="queue">Appointments &amp; Queue</button>
+      <button class="tab-btn" data-tab="schedule">Schedule &amp; Capacity</button>
+      <button class="tab-btn" data-tab="issue">Issue STD Certificate</button>
+      <button class="tab-btn" data-tab="inventory">Catalog, Kits &amp; Cardano Stats</button>
+    </div>
+
+    <!-- TAB 1: APPOINTMENTS & QUEUE -->
+    <div class="tab-panel active" data-panel="queue">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Workflow Hint:</strong> Patients book pseudonymously using a <code>booking_token</code> (no NIC is sent during booking). When they arrive, visually check their physical NIC, click <strong>Check-In</strong>, then click <strong>Issue Cert</strong> to jump directly to certificate issuance.
+        </div>
+      </div>
+
+      <div class="grid-3" id="clinic-kpis" style="margin-bottom: 20px;"></div>
+
+      <section class="card">
+        <h2>Appointment &amp; Booking Queue</h2>
+        <p class="subtitle">Filter incoming patient appointments by STD test or status.</p>
+        <div class="row">
+          <div>
+            <label for="search-bookings">Search Booking / Token</label>
+            <input id="search-bookings" class="search-input" style="max-width:100%;" placeholder="Search bk_... or pt_tok_..." />
+          </div>
+          <div>
+            <label for="filter-test">Filter by STD Test</label>
+            <select id="filter-test"><option value="">All Tests</option></select>
+          </div>
+          <div>
+            <label for="filter-status">Filter by Status</label>
+            <select id="filter-status">
+              <option value="">All Statuses</option>
+              <option value="BOOKED">BOOKED</option>
+              <option value="CHECKED_IN">CHECKED_IN</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="CANCELLED">CANCELLED</option>
+              <option value="NO_SHOW">NO_SHOW</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Pseudonymous Token</th>
+                <th>Test</th>
+                <th>Date / Slot</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: SCHEDULE & APPOINTMENT CAPACITY -->
+    <div class="tab-panel" data-panel="schedule">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Appointment Capacity Control:</strong> Set the maximum number of concurrent patients allowed in each time slot, customize your clinic's time slots, configure daily per-test limits, or temporarily pause online bookings. Full slots are automatically blocked for patients.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Appointment Slots &amp; Concurrency Limits</h2>
+          <p class="subtitle">Controls how many patients can book the same time slot simultaneously.</p>
+          <form id="form-schedule">
+            <label class="checkbox-item" style="margin-bottom: 14px;">
+              <input type="checkbox" id="sched-accepting" checked />
+              <span><strong>Accepting Online Bookings</strong> (uncheck to pause new patient bookings)</span>
+            </label>
+
+            <label for="sched-max-per-slot">Max Appointments per Time Slot (Concurrent)</label>
+            <input id="sched-max-per-slot" type="number" min="1" max="100" value="3" required />
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-max-slot="1">1 / slot (1-on-1)</button>
+              <button type="button" class="chip-btn" data-max-slot="2">2 / slot</button>
+              <button type="button" class="chip-btn" data-max-slot="3">3 / slot</button>
+              <button type="button" class="chip-btn" data-max-slot="5">5 / slot</button>
+            </div>
+
+            <label for="sched-slots">Time Slots (comma-separated, 24h format)</label>
+            <input id="sched-slots" placeholder="08:30, 09:30, 10:30, 11:30, 13:30, 14:30, 15:30" required />
+            <div class="field-hint">Example: <code>08:30, 09:30, 10:30, 13:30, 14:30</code></div>
+
+            <h3 style="margin-top: 14px;">Daily Capacity Limit per STD Test</h3>
+            <div class="row" id="sched-daily-cap-grid"></div>
+
+            <button type="submit" class="btn" style="margin-top: 8px;">Save Appointment Capacity Settings</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h2>Live Slot Occupancy</h2>
+              <p class="subtitle" style="margin-bottom:0;">Real-time booked vs. available spots per time slot.</p>
+            </div>
+            <input id="sched-occupancy-date" type="date" style="max-width:170px; margin-bottom:0;" />
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time Slot</th>
+                  <th>Booked / Max</th>
+                  <th>Remaining</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="sched-occupancy-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 3: ISSUE STD CERTIFICATE -->
+    <div class="tab-panel" data-panel="issue">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Privacy &amp; On-Chain Hint:</strong> Issuing a certificate signs the private per-test credential for the patient, anchors only a <strong>salted commitment hash</strong> on Midnight Preprod (zero raw NIC on-chain), and decrements kit stock by 1. Ensure this clinic is synced as <strong>ACTIVE</strong> on Midnight first.
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>Identity Check &amp; Per-Test Certificate Issuance</h2>
+        <p class="subtitle">Each completed STD test produces an independent signed certificate so patients can disclose results selectively.</p>
+        <form id="form-issue">
+          <div class="row">
+            <div>
+              <label for="issue-booking-id">Booking ID (optional)</label>
+              <input id="issue-booking-id" placeholder="Auto-filled from queue or leave blank" />
+            </div>
+            <div>
+              <label for="issue-booking-token">Patient Booking Token</label>
+              <input id="issue-booking-token" placeholder="pt_tok_..." />
+            </div>
+            <div>
+              <label for="issue-test-type">STD Test Type</label>
+              <select id="issue-test-type"></select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="issue-outcome">Lab Result Outcome</label>
+              <select id="issue-outcome">
+                <option value="NON_REACTIVE">NON_REACTIVE (Negative)</option>
+                <option value="REACTIVE">REACTIVE (Positive — increments anonymous tally)</option>
+                <option value="INDETERMINATE">INDETERMINATE</option>
+              </select>
+            </div>
+            <div>
+              <label for="issue-nic">Patient Physical NIC (Verified In-Person)</label>
+              <input id="issue-nic" placeholder="e.g. 199851203419" required />
+              <div class="field-hint">Hashed with a random salt — raw NIC is never posted on-chain.</div>
+            </div>
+            <div>
+              <label for="issue-holder-pub">Patient Hardware Holder PubKey</label>
+              <input id="issue-holder-pub" placeholder="0x..." required />
+            </div>
+          </div>
+          <label class="checkbox-item" style="max-width: 480px; margin-bottom: 16px;">
+            <input type="checkbox" id="issue-nic-checked" checked />
+            <span>I visually verified the patient's physical NIC photo, name, and authenticity.</span>
+          </label>
+          <button type="submit" class="btn">Sign &amp; Issue Per-Test Certificate</button>
+        </form>
+        <div id="issue-receipt"></div>
+        <details id="issued-output" class="tech-details" style="display: none;">
+          <summary>View Advanced Technical Credential &amp; Ledger JSON</summary>
+          <pre class="json-box" id="issued-json" style="margin-top:10px;"></pre>
+        </details>
+      </section>
+    </div>
+
+    <!-- TAB 3: CATALOG, KITS & CARDANO STATS -->
+    <div class="tab-panel" data-panel="inventory">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Cardano Public Health Telemetry:</strong> Publish anonymous numeric statistics (positive counts per disease, total certificates issued/verified, and kit stock) directly to <strong>Cardano Preprod</strong> with <strong>zero patient PII</strong>. Certificate issuance stays fast &amp; Midnight-only.
+        </div>
+      </div>
+
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2>Publish Anonymous Disease &amp; Patient Statistics to Cardano</h2>
+            <p class="subtitle" style="margin-bottom:0;">Snapshots current positive disease tallies, issued/verified totals, and kit inventory onto Cardano Preprod via your 1AM Wallet.</p>
+          </div>
+          <button type="button" id="btn-publish-stats-cardano" class="btn">Publish Clinic Stats to Cardano Preprod</button>
+        </div>
+        <div id="stats-snapshot-preview" class="grid-3" style="margin-top:16px;"></div>
+        <div id="stats-receipt"></div>
+      </section>
+
+      <div id="low-stock-banner"></div>
+      <div class="grid-2">
+        <section class="card">
+          <h2>Available STD Tests &amp; Hours</h2>
+          <p class="subtitle">Select which STD tests patients can currently book at this clinic.</p>
+          <div class="checkbox-grid" id="available-tests-grid"></div>
+          <label for="clinic-hours">Operating Hours</label>
+          <input id="clinic-hours" />
+          <button id="btn-save-catalog" class="btn">Save Clinic Catalog</button>
+          <div id="catalog-receipt"></div>
+        </section>
+
+        <section class="card">
+          <h2>Test Kit Inventory Management</h2>
+          <p class="subtitle">Add new stock intake (+) or record expired/damaged write-offs (-).</p>
+          <form id="form-kits">
+            <div class="row">
+              <div>
+                <label for="kit-test-type">STD Test Type</label>
+                <select id="kit-test-type"></select>
+              </div>
+              <div>
+                <label for="kit-delta">Quantity Delta (+/-)</label>
+                <input id="kit-delta" type="number" value="25" required />
+              </div>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip-btn" data-kit-preset="10" data-kit-reason="Standard clinic restock">+10 Restock</button>
+              <button type="button" class="chip-btn" data-kit-preset="25" data-kit-reason="Regional medical supply restock">+25 Restock</button>
+              <button type="button" class="chip-btn" data-kit-preset="50" data-kit-reason="Bulk quarterly supply intake">+50 Bulk</button>
+              <button type="button" class="chip-btn" data-kit-preset="-1" data-kit-reason="Expired / damaged kit write-off">-1 Write-off</button>
+            </div>
+            <label for="kit-reason">Reason</label>
+            <input id="kit-reason" value="Regional medical supply restock" required />
+            <button type="submit" class="btn">Update Test Kit Count</button>
+          </form>
+          <div id="kits-receipt"></div>
+          <div id="kit-stock-list" style="margin-top: 16px;"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

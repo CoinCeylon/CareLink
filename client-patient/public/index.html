@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Health Wallet — Public Health Services</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="certificates">My Certificates</button>
+      <button class="tab-btn" data-tab="booking">Book a Test</button>
+      <button class="tab-btn" data-tab="prove">Share &amp; Prove (ZK)</button>
+    </div>
+
+    <!-- TAB 1: MY CERTIFICATES & WALLET IDENTITY -->
+    <div class="tab-panel active" data-panel="certificates">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Your Privacy Wallet:</strong> No crypto wallet or gas fee is required. Your certificates are saved privately on this device. Use <strong>Save Wallet Backup (.json)</strong> to keep a portable copy you can restore on any phone.
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="row" style="align-items: center;">
+          <div>
+            <h2>My Device Wallet Identity</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Your pseudonymous booking token protects your identity during appointment booking.</p>
+          </div>
+          <div style="text-align: right; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button id="btn-export-wallet" class="btn-success">Save Wallet Backup (.json)</button>
+            <label class="btn-secondary" style="display:inline-flex; align-items:center; margin:0; cursor:pointer;">
+              Restore Backup
+              <input type="file" id="input-import-wallet" accept="application/json,.json" style="display:none;" />
+            </label>
+            <button id="btn-new-identity" class="btn-secondary">New Identity</button>
+            <button id="btn-load-demo" class="btn-secondary">Load Demo Patient</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top: 16px;" id="identity-cards"></div>
+      </section>
+
+      <section class="card">
+        <div class="row" style="align-items: center;">
+          <div>
+            <h2>My Per-Test STD Certificates</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Each STD test produces an independent signed credential verified against Midnight.</p>
+          </div>
+          <div style="text-align: right;">
+            <button id="btn-sync-certs" class="btn-secondary">Sync Issued Certificates</button>
+          </div>
+        </div>
+        <div id="certs-list" style="margin-top: 16px;"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: BOOK A TEST -->
+    <div class="tab-panel" data-panel="booking">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Pseudonymous Booking:</strong> Your raw NIC is <strong>never</strong> transmitted when booking. Simply show your physical NIC in person at the clinic reception when you check in.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Book STD Test Appointment</h2>
+          <p class="subtitle">Browse active clinics, available tests, live kit availability, and open time slots.</p>
+          <form id="form-book">
+            <label for="book-clinic">Participating Clinic</label>
+            <select id="book-clinic" required></select>
+            <div class="row">
+              <div>
+                <label for="book-test">Available STD Test</label>
+                <select id="book-test" required></select>
+              </div>
+              <div>
+                <label for="book-date">Appointment Date</label>
+                <input id="book-date" type="date" required />
+              </div>
+              <div>
+                <label for="book-slot">Time Slot</label>
+                <select id="book-slot" required></select>
+              </div>
+            </div>
+            <button type="submit" class="btn">Book Appointment Pseudonymously</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>My Appointments &amp; Lab Status</h2>
+          <p class="subtitle">Track progress from <code>BOOKED</code> → <code>CHECKED_IN</code> → <code>CERTIFICATE_ISSUED</code>.</p>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking</th>
+                  <th>Clinic</th>
+                  <th>Test</th>
+                  <th>Slot</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="my-bookings-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 3: SHARE & PROVE (ZK) -->
+    <div class="tab-panel" data-panel="prove">
+      <div class="stepper">
+        <div class="step-item"><span class="step-num">1</span><span>Choose Per-Test Certificate</span></div>
+        <div class="step-item"><span class="step-num">2</span><span>Scan / Enter Verifier Session</span></div>
+        <div class="step-item"><span class="step-num">3</span><span>Generate &amp; Send ZK Proof</span></div>
+      </div>
+
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Selective Disclosure Hint:</strong> Only the specific test requested by the verifier and your NIC (for in-person physical ID matching) are shared directly with the verifier. All other test results remain 100% hidden and are never posted on-chain.
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>Generate Zero-Knowledge Proof Package</h2>
+        <p class="subtitle">Select the certificate and the Verifier Desk's open challenge session, then tap <strong>Send Proof Directly</strong>.</p>
+        <form id="form-prove">
+          <div class="row">
+            <div>
+              <label for="prove-cert">Select Per-Test Certificate</label>
+              <select id="prove-cert" required></select>
+            </div>
+            <div>
+              <label for="prove-session-input">Verifier Challenge Session ID</label>
+              <div style="display:flex; gap:8px;">
+                <input id="prove-session-input" placeholder="Scan QR or enter ver_sess_..." required style="margin-bottom:0;" />
+                <button type="button" id="btn-lookup-session" class="btn-secondary" style="white-space:nowrap;">Check Session</button>
+              </div>
+              <div id="session-preview" class="field-hint" style="margin-top:6px;">Scan the Verifier Desk's QR code or enter their Session ID.</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+            <button type="submit" class="btn">Generate ZK Proof Package</button>
+          </div>
+        </form>
+
+        <div id="proof-output" style="margin-top: 20px; display: none;">
+          <div class="block-receipt" style="margin-bottom: 12px;">
+            <span><strong>ZK Proof Package Ready!</strong> Tap to hand off directly to the Verifier Desk.</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btn-send-proof-direct" class="btn">Send Proof Directly to Verifier Desk</button>
+              <button id="btn-copy-proof" class="btn-success">Copy Proof JSON</button>
+            </div>
+          </div>
+          <details class="tech-details">
+            <summary>Inspect Technical Proof Package JSON (Selective NIC Disclosure)</summary>
+            <pre class="json-box" id="proof-json" style="margin-top:10px;"></pre>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

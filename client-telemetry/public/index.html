@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Health Telemetry — Public Health Services</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 12px;">
+      <div class="tab-bar" role="tablist" style="margin-bottom:0; flex:1;">
+        <button class="tab-btn active" data-tab="trends">Disease &amp; Kit Trends</button>
+        <button class="tab-btn" data-tab="directory">Clinic Directory &amp; Stock</button>
+        <button class="tab-btn" data-tab="activity">On-Chain Activity</button>
+      </div>
+      <button id="btn-refresh" class="btn-secondary">Refresh Data</button>
+    </div>
+
+    <!-- TAB 1: DISEASE & KIT TRENDS -->
+    <div class="tab-panel active" data-panel="trends">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Zero-PII Public Analytics:</strong> This read-only dashboard displays aggregate numeric epidemiological counts and clinic test-kit inventory only — <strong>zero patient names, zero raw NICs, and zero patient-to-diagnosis links</strong>.
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 20px;" id="summary-kpis"></div>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Positive Case Counts by Disease</h2>
+          <p class="subtitle">Anonymous numeric totals aggregated across participating clinics.</p>
+          <div id="positives-chart"></div>
+        </section>
+
+        <section class="card">
+          <h2>Total Test Kit Inventory by Disease</h2>
+          <p class="subtitle">Real-time diagnostic kit availability across the clinic network.</p>
+          <div id="kits-chart"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 2: CLINIC DIRECTORY & STOCK -->
+    <div class="tab-panel" data-panel="directory">
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Participating Clinics &amp; Live Kit Stock</h2>
+            <p class="subtitle" style="margin-bottom:8px;">Inspect offered STD tests, low-stock alerts, and aggregate issuance/verification counters.</p>
+          </div>
+          <input id="search-telemetry-clinics" class="search-input" placeholder="Filter clinics by name, ID, or test..." />
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Clinic</th>
+                <th>Status</th>
+                <th>Available Tests</th>
+                <th>Kit Stock (per STD)</th>
+                <th>Stock Health</th>
+                <th>Issued / Verified</th>
+                <th>Latest Block</th>
+              </tr>
+            </thead>
+            <tbody id="clinics-telemetry-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: ON-CHAIN ACTIVITY -->
+    <div class="tab-panel" data-panel="activity">
+      <section class="card">
+        <h2>Recent Cardano Telemetry Transactions</h2>
+        <p class="subtitle">Audit public numeric telemetry updates directly in the Block Inspector or on Cardanoscan Preprod.</p>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Clinic ID</th>
+                <th>Action</th>
+                <th>Wallet Mode</th>
+                <th>Block / Explorer</th>
+              </tr>
+            </thead>
+            <tbody id="tx-history-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

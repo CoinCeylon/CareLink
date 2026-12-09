@@ -1,0 +1,16 @@
+name = "unihack/sti_clinic_telemetry"
+version = "0.1.0"
+compiler = "v1.1.7"
+plutus = "v3"
+license = "Apache-2.0"
+description = "Cardano eUTXO numeric-only epidemiological telemetry & clinic kit inventory validator"
+
+[repository]
+user = "unihack"
+project = "sti_clinic_telemetry"
+platform = "github"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "v2.2.0"
+source = "github"

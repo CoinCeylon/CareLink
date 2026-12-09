@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Desk — Public Health Services</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="challenge">1. Create Challenge &amp; QR</button>
+      <button class="tab-btn" data-tab="verify">2. Verify Proof &amp; NIC</button>
+      <button class="tab-btn" data-tab="history">3. Session History <span id="pending-proof-badge" class="tab-count-badge" style="display:none;">0</span></button>
+    </div>
+
+    <!-- TAB 1: CREATE CHALLENGE & QR -->
+    <div class="tab-panel active" data-panel="challenge">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Step 1 — Issue Challenge:</strong> Define the exact STD test and recency window required, then let the patient scan the generated QR code with their phone. Once they tap <strong>Send Proof Directly</strong>, load it under <strong>Session History</strong> or <strong>Verify Proof</strong>.
+        </div>
+      </div>
+
+      <section class="card" style="max-width: 780px;">
+        <h2>Create Single-Use Verification Challenge</h2>
+        <p class="subtitle">Generates a short-lived <code>challenge_nonce</code> and verifier-scoped nullifier domain to prevent replay attacks.</p>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-preset-test="HIV_1_2" data-preset-days="90">HIV Negative (90d)</button>
+          <button type="button" class="chip-btn" data-preset-test="SYPHILIS" data-preset-days="90">Syphilis Negative (90d)</button>
+          <button type="button" class="chip-btn" data-preset-test="CHLAMYDIA" data-preset-days="90">Chlamydia Negative (90d)</button>
+          <button type="button" class="chip-btn" data-preset-test="HEPATITIS_B" data-preset-days="180">Hep B Negative (180d)</button>
+        </div>
+        <form id="form-challenge">
+          <div class="row">
+            <div>
+              <label for="ver-name">Verifier Organization / Desk</label>
+              <input id="ver-name" value="Colombo Travel & Visa Health Desk" required />
+            </div>
+            <div>
+              <label for="ver-scope">Verifier Scope ID (for Nullifier)</label>
+              <input id="ver-scope" value="verifier_travel_desk_01" required />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="ver-test">Required STD Test</label>
+              <select id="ver-test">
+                <option value="HIV_1_2">HIV_1_2</option>
+                <option value="SYPHILIS">SYPHILIS</option>
+                <option value="GONORRHEA">GONORRHEA</option>
+                <option value="CHLAMYDIA">CHLAMYDIA</option>
+                <option value="HEPATITIS_B">HEPATITIS_B</option>
+                <option value="HEPATITIS_C">HEPATITIS_C</option>
+              </select>
+            </div>
+            <div>
+              <label for="ver-outcome">Required Outcome</label>
+              <select id="ver-outcome">
+                <option value="NON_REACTIVE">NON_REACTIVE</option>
+                <option value="REACTIVE">REACTIVE</option>
+              </select>
+            </div>
+            <div>
+              <label for="ver-days">Issued Within (Days)</label>
+              <input id="ver-days" type="number" value="90" min="1" max="365" required />
+            </div>
+          </div>
+          <button type="submit" class="btn">Generate Challenge &amp; QR Code</button>
+        </form>
+        <div id="challenge-qr-box" style="margin-top: 16px; display: none;"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: VERIFY PROOF & NIC -->
+    <div class="tab-panel" data-panel="verify">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Step 2 — In-Person Identity Match:</strong> Visually inspect the presenter's physical NIC card and type it below. If the NIC does not match the proof's selectively disclosed NIC, verification is rejected immediately with zero blockchain fee spent.
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>Verify Patient ZK Proof + Physical NIC</h2>
+        <p class="subtitle">Runs all 8 cryptographic checks (proof signature, active clinic key, Midnight anchor, revocation, nullifier replay protection, and NIC match).</p>
+        <form id="form-verify">
+          <label for="expected-nic">Visually Verified Physical NIC (In-Person / Liveness)</label>
+          <input id="expected-nic" placeholder="e.g. 199851203419" required />
+
+          <label for="proof-json-input">Proof Submission Package JSON (loaded from phone or pasted)</label>
+          <textarea id="proof-json-input" rows="7" placeholder='{"session_id": "ver_sess_...", "challenge_nonce": "...", "disclosed_nic": "...", "nullifier": "...", "predicate_id": "...", "zk_proof": "..."}' required></textarea>
+
+          <button type="submit" class="btn">Verify ZK Proof &amp; Record Nullifier On-Chain</button>
+        </form>
+      </section>
+
+      <section class="card" id="verify-result-card" style="display: none;">
+        <h2>Verification Decision &amp; 8-Point Cryptographic Audit</h2>
+        <div id="verify-result-banner" style="margin-bottom: 14px;"></div>
+        <div class="grid-3" id="verify-checks-grid"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: SESSION HISTORY -->
+    <div class="tab-panel" data-panel="history">
+      <div class="hint-box">
+        <span class="hint-icon">i</span>
+        <div>
+          <strong>Phone Handoff Hint:</strong> Whenever a patient taps <strong>Send Proof Directly</strong> from their phone, a green <strong>Load Phone Proof</strong> button appears here. Click it to jump straight to the Verify Proof tab.
+        </div>
+      </div>
+
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <h2>Verification Sessions History</h2>
+            <p class="subtitle" style="margin-bottom:0;">Only sessions owned by this isolated Verifier Desk are shown. Auto-checks every 5s for phone proofs.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="desk-key-pill" class="mono" style="font-size:11.5px; color:var(--muted);"></span>
+            <button type="button" id="btn-refresh-verifier" class="btn-secondary">Check Phone Proofs</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Session ID</th>
+                <th>Verifier Desk</th>
+                <th>Predicate</th>
+                <th>Challenge Nonce</th>
+                <th>Status</th>
+                <th>Disclosed NIC</th>
+                <th>Phone Handoff</th>
+              </tr>
+            </thead>
+            <tbody id="sessions-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
