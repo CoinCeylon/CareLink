@@ -11,6 +11,7 @@ import {
   stripSignature,
   computeNicCommitment,
   computeCredentialCommitment,
+  generateTotpSecret,
 } from '../shared/crypto.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -195,6 +196,8 @@ export function createInitialSeedState() {
     },
     // Private server-side signing keys (never returned in public APIs)
     secrets: {
+      authority_secret: '0x' + randomHex(32),
+      totp_secret: generateTotpSecret(),
       authority_priv_pem: authorityKeys.privateKeyPem,
       prover_priv_pem: proverKeys.privateKeyPem,
       prover_pub_pem: proverKeys.publicKeyPem,
@@ -221,60 +224,7 @@ export function createInitialSeedState() {
       },
       revoked_credentials: {},
       spent_nullifiers: {},
-      blocks: [
-        {
-          chain: 'MIDNIGHT',
-          network: process.env.MIDNIGHT_NETWORK || 'preprod',
-          publication_mode: 'LOCAL_LEDGER_SIMULATOR',
-          block_height: 1,
-          prev_block_hash: '0x' + '0'.repeat(64),
-          block_hash: '0x' + sha256Hex('mn_genesis_1'),
-          tx_hash: 'mn_tx_seed_gov_001',
-          action: 'CLINIC_REGISTERED',
-          circuit: 'sti_credential.compact::setClinicStatus',
-          wallet_mode: 'SEED',
-          signer_address: authorityKeys.publicKeyHex,
-          timestamp: '2026-12-01T08:00:00Z',
-          payload: { clinic_id: clinic1Id, issuer_pub_key: clinic1Keys.publicKeyHex, status: 'ACTIVE' },
-          privacy_audit: { raw_nic_on_chain: false, patient_pii_on_chain: false },
-        },
-        {
-          chain: 'MIDNIGHT',
-          network: process.env.MIDNIGHT_NETWORK || 'preprod',
-          publication_mode: 'LOCAL_LEDGER_SIMULATOR',
-          block_height: 2,
-          prev_block_hash: '0x' + sha256Hex('mn_genesis_1'),
-          block_hash: '0x' + sha256Hex('mn_genesis_2'),
-          tx_hash: 'mn_tx_seed_gov_002',
-          action: 'CLINIC_REGISTERED',
-          circuit: 'sti_credential.compact::setClinicStatus',
-          wallet_mode: 'SEED',
-          signer_address: authorityKeys.publicKeyHex,
-          timestamp: '2026-12-02T09:30:00Z',
-          payload: { clinic_id: clinic2Id, issuer_pub_key: clinic2Keys.publicKeyHex, status: 'ACTIVE' },
-          privacy_audit: { raw_nic_on_chain: false, patient_pii_on_chain: false },
-        },
-        {
-          chain: 'MIDNIGHT',
-          network: process.env.MIDNIGHT_NETWORK || 'preprod',
-          publication_mode: 'LOCAL_LEDGER_SIMULATOR',
-          block_height: 3,
-          prev_block_hash: '0x' + sha256Hex('mn_genesis_2'),
-          block_hash: '0x' + sha256Hex('mn_genesis_3'),
-          tx_hash: 'mn_tx_seed_cred_001',
-          action: 'ANCHOR_CREDENTIAL_COMMITMENT',
-          circuit: 'sti_credential.compact::anchorCredentialCommitment',
-          wallet_mode: 'SEED',
-          signer_address: clinic1Keys.publicKeyHex,
-          timestamp: demoIssuedAt,
-          payload: {
-            commitment: demoCommitment,
-            credential_id_hash: '0x' + sha256Hex(demoCred.credential_id),
-            issuer_clinic_id: clinic1Id,
-          },
-          privacy_audit: { raw_nic_on_chain: false, patient_pii_on_chain: false },
-        },
-      ],
+      blocks: [],
       governance_audit_log: [
         {
           event_id: 'gov_' + randomHex(6),
@@ -301,63 +251,11 @@ export function createInitialSeedState() {
     // CARDANO LEDGER: Public numeric counters & clinic operational datums — ZERO PII
     cardano: {
       network: process.env.CARDANO_NETWORK || 'preprod',
-      publication_mode: 'LOCAL_LEDGER_SIMULATOR',
-      validator_address: 'addr_test1wq' + sha256Hex('clinic_telemetry.ak').slice(0, 48),
+      publication_mode: 'LIVE_PREPROD',
+      validator_address: 'addr_test1wzpcspteyyp4573cygylyl5j0ndfmruc9nunf00jn5wndws6887xa',
       clinic_datums: clinicDatums,
-      blocks: [
-        {
-          chain: 'CARDANO',
-          network: process.env.CARDANO_NETWORK || 'preprod',
-          publication_mode: 'LOCAL_LEDGER_SIMULATOR',
-          block_height: 1,
-          slot: 78100001,
-          prev_block_hash: '0x' + '0'.repeat(64),
-          block_hash: '0x' + sha256Hex('ada_genesis_1'),
-          tx_hash: 'ada_tx_seed_001',
-          action: 'INIT_CLINIC_DATUM',
-          redeemer: 'InitClinicDatum',
-          wallet_mode: 'SEED',
-          signer_address: 'addr_test1wq_seed_authority',
-          timestamp: '2026-12-01T08:05:00Z',
-          utxo_ref: clinicDatums[clinic1Id].utxo_ref,
-          inline_datum: clinicDatums[clinic1Id],
-          privacy_audit: { raw_nic_on_chain: false, patient_pii_on_chain: false },
-        },
-        {
-          chain: 'CARDANO',
-          network: process.env.CARDANO_NETWORK || 'preprod',
-          publication_mode: 'LOCAL_LEDGER_SIMULATOR',
-          block_height: 2,
-          slot: 78100042,
-          prev_block_hash: '0x' + sha256Hex('ada_genesis_1'),
-          block_hash: '0x' + sha256Hex('ada_genesis_2'),
-          tx_hash: 'ada_tx_seed_002',
-          action: 'INIT_CLINIC_DATUM',
-          redeemer: 'InitClinicDatum',
-          wallet_mode: 'SEED',
-          signer_address: 'addr_test1wq_seed_authority',
-          timestamp: '2026-12-02T09:35:00Z',
-          utxo_ref: clinicDatums[clinic2Id].utxo_ref,
-          inline_datum: clinicDatums[clinic2Id],
-          privacy_audit: { raw_nic_on_chain: false, patient_pii_on_chain: false },
-        },
-      ],
-      tx_history: [
-        {
-          tx_hash: 'ada_tx_seed_001',
-          clinic_id: clinic1Id,
-          action: 'INIT_CLINIC_DATUM',
-          wallet_mode: 'SEED',
-          timestamp: '2026-12-01T08:05:00Z',
-        },
-        {
-          tx_hash: 'ada_tx_seed_002',
-          clinic_id: clinic2Id,
-          action: 'INIT_CLINIC_DATUM',
-          wallet_mode: 'SEED',
-          timestamp: '2026-12-02T09:35:00Z',
-        },
-      ],
+      blocks: [],
+      tx_history: [],
     },
     // OFF-CHAIN CLINIC & SESSION STATE
     offchain: {
@@ -446,6 +344,14 @@ export class LedgerStore {
     if (fs.existsSync(this.filePath)) {
       const raw = fs.readFileSync(this.filePath, 'utf8');
       this.state = JSON.parse(raw);
+      if (this.state.secrets && !this.state.secrets.authority_secret) {
+        this.state.secrets.authority_secret = '0x' + randomHex(32);
+        this.save();
+      }
+      if (this.state.secrets && !this.state.secrets.totp_secret) {
+        this.state.secrets.totp_secret = generateTotpSecret();
+        this.save();
+      }
       // Ensure auth table exists when loading an older ledger-state.json
       if (!this.state.auth || !this.state.auth.users) {
         const seed = createInitialSeedState();

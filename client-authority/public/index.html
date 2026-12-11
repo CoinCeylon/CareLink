@@ -113,10 +113,14 @@
               <input id="operator" value="authority_multisig_01" required />
             </div>
             <div>
-              <label for="mfa_code">Hardware MFA Approval Code</label>
-              <input id="mfa_code" value="842910" required />
+              <label for="mfa_code">TOTP Authenticator MFA Code (6 Digits)</label>
+              <input id="mfa_code" placeholder="Enter live 6-digit code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required />
             </div>
           </div>
+          <div style="margin-bottom: 14px;">
+            <button type="button" id="btn-toggle-mfa-qr" class="chip-btn">Show Authenticator QR Setup (Google Auth / Authy)</button>
+          </div>
+          <div id="mfa-qr-panel" style="display: none; margin-bottom: 16px;"></div>
           <button type="submit" class="btn">Register Clinic On-Chain</button>
         </form>
         <div id="onboard-receipt"></div>

@@ -189,19 +189,29 @@ document.getElementById('form-verify').addEventListener('submit', async (e) => {
       return;
     }
 
-    // 2. All 8 checks PASSED! Record nullifier LIVE on Midnight Preprod ONLY (zero Cardano!)
-    showToast('All 8 checks PASSED! Recording verifier-scoped nullifier LIVE on Midnight Preprod via 1AM Wallet...');
+    // 2. All 9 checks PASSED! Record nullifier LIVE on Midnight Preprod & increment Cardano Plutus V3 proofs_verified!
+    showToast('All 9 checks PASSED! Publishing nullifier on Midnight Preprod & telemetry on Cardano Preprod via 1AM Wallet...');
     let liveMn = {};
+    let liveAda = {};
     try {
       liveMn = await publishLiveToMidnight({
         circuitId: 'revokeCredential',
         args: [proofPackage.nullifier],
       });
+      liveAda = await publishLiveToCardano({
+        action: 'VERIFY_PROOF_TELEMETRY',
+        summary: `CareLink Verifier: Proof verified for ${dryData.issuer_clinic_id}`,
+        payload: {
+          clinic_id: dryData.issuer_clinic_id,
+          predicate_id: dryData.predicate_id,
+        },
+        force: true,
+      });
     } catch (walletErr) {
       return showToast(walletErr.message, true);
     }
 
-    // 3. Finalize verification with full 1AM wallet headers + live Midnight txHash
+    // 3. Finalize verification with full 1AM wallet headers + live Midnight & Cardano txHashes
     const res = await fetch(`${API_BASE}/api/verifier/verify`, {
       method: 'POST',
       headers: {
@@ -212,7 +222,7 @@ document.getElementById('form-verify').addEventListener('submit', async (e) => {
         'X-Wallet-Midnight-Address': walletState.midnight.address || '',
         'X-Wallet-Cardano-Address': walletState.cardano.address || '',
       },
-      body: JSON.stringify({ proof_package: proofPackage, expected_nic: expectedNic, ...liveMn }),
+      body: JSON.stringify({ proof_package: proofPackage, expected_nic: expectedNic, ...liveMn, ...liveAda }),
     });
     const data = await res.json();
     renderVerificationResult(data);
@@ -243,7 +253,7 @@ function renderVerificationResult(data) {
     ? `<div class="stat-card" style="border-color: var(--success);">
          <strong style="color:var(--success); font-size:16px;">VERIFIED — Predicate Satisfied &amp; Physical NIC Matched</strong>
          <div class="mono" style="margin-top:6px; color:var(--muted);">
-           Disclosed NIC: <strong>${escapeHtml(data.disclosed_nic)}</strong> | Predicate: ${escapeHtml(data.predicate_id)} | Issuing Clinic: ${escapeHtml(data.issuer_clinic_id)}
+           Disclosed NIC: <strong>${escapeHtml(data.disclosed_nic)}</strong> | Predicate: ${escapeHtml(data.predicate_id)} | Issuing Clinic: ${escapeHtml(data.issuer_clinic_id)} | Engine: <strong>${escapeHtml(data.proof_engine || 'MIDNIGHT_COMPACT_RUNTIME')}</strong>
          </div>
          <div id="verify-block-receipt"></div>
        </div>`
@@ -257,7 +267,10 @@ function renderVerificationResult(data) {
   if (data.verified) {
     renderBlockReceipt(document.getElementById('verify-block-receipt'), {
       midnightBlock: data.midnight_block,
-      label: 'Verified & Nullifier Recorded on Midnight Preprod',
+      cardanoBlock: data.cardano_block,
+      label: data.cardano_block?.explorer_url
+        ? 'Verified LIVE on Midnight Preprod & Cardano Plutus V3'
+        : 'Verified & Nullifier Recorded on Midnight Preprod',
     });
   }
 

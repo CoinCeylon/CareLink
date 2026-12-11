@@ -5,6 +5,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { createApiServer } from '../server/index.mjs';
 import { LedgerStore } from '../server/store.mjs';
+import { computeTotp } from '../shared/crypto.mjs';
 
 let baseUrl;
 let server;
@@ -57,6 +58,23 @@ test('Full E2E flow across Authority, Clinic, Patient, Verifier, and Telemetry c
   const adminToken = adminLogin.data.token;
 
   // 1. AUTHORITY: Onboard a new clinic with its own isolated clinic password & rotate its key
+  // Invalid dummy MFA code MUST be rejected (403)
+  const badMfaOnboard = await api('/api/authority/clinics', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      clinic_id: 'clinic_lk_099',
+      clinic_name: 'Galle Southern Health Clinic',
+      mfa_code: '000000',
+    },
+  });
+  assert.equal(badMfaOnboard.status, 403);
+
+  // Fetch admin TOTP secret & compute real RFC 6238 6-digit code
+  const mfaSetup = await api('/api/authority/mfa', { token: adminToken });
+  assert.equal(mfaSetup.status, 200);
+  const liveTotpCode = computeTotp(mfaSetup.data.secret);
+
   const onboard = await api('/api/authority/clinics', {
     method: 'POST',
     token: adminToken,
@@ -65,11 +83,13 @@ test('Full E2E flow across Authority, Clinic, Patient, Verifier, and Telemetry c
       clinic_name: 'Galle Southern Health Clinic',
       location: 'Galle, Sri Lanka',
       operator: 'authority_multisig_02',
-      mfa_code: '991122',
+      mfa_code: liveTotpCode,
       clinic_password: 'Clinic@099',
     },
   });
   assert.equal(onboard.status, 201);
+  assert.equal(onboard.data.audit_event.mfa_verified, true);
+  assert.equal(onboard.data.audit_event.mfa_method, 'RFC6238_TOTP');
   assert.equal(onboard.data.clinic.status, 'ACTIVE');
   assert.equal(onboard.data.clinic_credentials.username, 'clinic_lk_099');
   const originalKey = onboard.data.clinic.issuer_pub_key;

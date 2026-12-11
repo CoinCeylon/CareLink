@@ -13,6 +13,7 @@ export type Witnesses<PS> = {
   local_nic_bytes(context: __compactRuntime.WitnessContext<Ledger, PS>): [PS, Uint8Array];
   local_nic_salt(context: __compactRuntime.WitnessContext<Ledger, PS>): [PS, Uint8Array];
   local_holder_secret(context: __compactRuntime.WitnessContext<Ledger, PS>): [PS, Uint8Array];
+  local_authority_secret(context: __compactRuntime.WitnessContext<Ledger, PS>): [PS, Uint8Array];
 }
 
 export type ImpureCircuits<PS> = {

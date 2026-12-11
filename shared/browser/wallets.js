@@ -557,6 +557,7 @@ export async function publishLiveToCardano({ action, summary, payload = {}, forc
   return {
     cardano_tx_hash: txHash,
     cardano_network: built.network,
+    plutus: built.plutus || null,
     explorer_url:
       built.network === 'Mainnet'
         ? `https://cardanoscan.io/transaction/${txHash}`

@@ -1,5 +1,6 @@
 node_modules
 .git
+contracts/cardano/build
 server/data/*.json
 demo wallets
 deploy

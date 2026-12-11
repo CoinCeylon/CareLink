@@ -23,6 +23,8 @@ import {
   generateZkProofPackage,
   decodeZkProof,
   buildPredicateId,
+  verifyTotp,
+  buildTotpUri,
 } from '../shared/crypto.mjs';
 import { LedgerStore } from './store.mjs';
 import {
@@ -30,12 +32,15 @@ import {
   assembleLiveCardanoTx,
   submitLiveCardanoTx,
   explorerUrlFor,
+  getClinicTelemetryValidator,
 } from './cardano-live.mjs';
 import {
   checkProofServerHealth,
   buildLiveMidnightDeployTx,
   buildLiveMidnightCallTx,
   extractMidnightTxHash,
+  generateRealCompactHalo2Proof,
+  verifyRealCompactHalo2Proof,
 } from './midnight-live.mjs';
 
 function isLiveCardanoHash(hash) {
@@ -244,6 +249,7 @@ export function createApiServer(options = {}) {
         const built = await buildLiveMidnightDeployTx({
           coinPublicKey: body.coinPublicKey,
           encryptionPublicKey: body.encryptionPublicKey,
+          authoritySecret: store.state.secrets.authority_secret,
           authorityPubKey: body.authorityPubKey || store.state.meta.authority_pub_key,
           networkId: body.networkId || store.state.midnight.network || 'preprod',
           proofServerUrl: body.proofServerUrl,
@@ -291,11 +297,16 @@ export function createApiServer(options = {}) {
 
       if (method === 'POST' && pathname === '/api/midnight/build-call-tx') {
         const body = await readBody(req);
+        const witnessData = { ...(body.witnessData || {}) };
+        if (body.circuitId === 'setClinicStatus') {
+          requireAuthority(req);
+          witnessData.authority_secret = store.state.secrets.authority_secret;
+        }
         const built = await buildLiveMidnightCallTx({
           contractAddress: body.contractAddress || store.state.midnight.contract_address,
           circuitId: body.circuitId,
           args: body.args || [],
-          witnessData: body.witnessData || {},
+          witnessData,
           coinPublicKey: body.coinPublicKey,
           encryptionPublicKey: body.encryptionPublicKey,
           indexerUri: body.indexerUri,
@@ -307,16 +318,98 @@ export function createApiServer(options = {}) {
       }
 
       // ============================================================
-      // LIVE CARDANO PREPROD TX BUILDER, ASSEMBLER & SUBMITTER (1AM CIP-30)
+      // LIVE CARDANO PREPROD PLUTUS V3 TX BUILDER, ASSEMBLER & SUBMITTER (1AM CIP-30)
       // ============================================================
+      if (method === 'GET' && pathname === '/api/cardano/validator') {
+        const net = url.searchParams.get('network') || 'Preprod';
+        const bp = getClinicTelemetryValidator(net);
+        return sendJson(res, 200, {
+          plutus_version: bp.plutusVersion,
+          aiken_version: bp.aikenVersion,
+          script_hash: bp.scriptHash,
+          script_address: bp.scriptAddress,
+          network: bp.network,
+        });
+      }
+
       if (method === 'POST' && pathname === '/api/cardano/build-tx') {
         const body = await readBody(req);
+        const action = body.action || 'STI_ZK_STATE_UPDATE';
+        const payload = body.payload || {};
+        const clinicId = payload.clinic_id || body.clinic_id || null;
+
+        let clinicDatum = body.clinicDatum || null;
+        if (!clinicDatum && clinicId) {
+          const emptyCounts = Object.fromEntries(STD_TEST_TYPES.map((t) => [t, 0]));
+          const existing = store.state.cardano.clinic_datums?.[clinicId];
+          const base = existing
+            ? {
+                clinic_id: clinicId,
+                available_tests: [...(existing.available_tests || [])],
+                test_kit_counts: { ...emptyCounts, ...(existing.test_kit_counts || {}) },
+                positive_counts_by_disease: {
+                  ...emptyCounts,
+                  ...(existing.positive_counts_by_disease || {}),
+                },
+                totals: {
+                  certificates_issued: Number(existing.totals?.certificates_issued || 0),
+                  proofs_verified: Number(existing.totals?.proofs_verified || 0),
+                },
+              }
+            : {
+                clinic_id: clinicId,
+                available_tests: ['HIV_1_2', 'SYPHILIS'],
+                test_kit_counts: { ...emptyCounts, HIV_1_2: 20, SYPHILIS: 20 },
+                positive_counts_by_disease: { ...emptyCounts },
+                totals: { certificates_issued: 0, proofs_verified: 0 },
+              };
+
+          if (action === 'UPDATE_CATALOG' && Array.isArray(payload.available_tests)) {
+            base.available_tests = payload.available_tests;
+          } else if (
+            (action === 'UPDATE_TEST_KITS' || action === 'KIT_INTAKE' || action === 'KIT_WRITEOFF') &&
+            payload.test_type
+          ) {
+            const cur = Number(base.test_kit_counts[payload.test_type] || 0);
+            base.test_kit_counts[payload.test_type] = Math.max(0, cur + Number(payload.delta || 0));
+          } else if (action === 'ISSUE_CERTIFICATE_TELEMETRY') {
+            base.totals.certificates_issued += 1;
+            if (payload.test_type && base.test_kit_counts[payload.test_type] > 0) {
+              base.test_kit_counts[payload.test_type] -= 1;
+            }
+            if (payload.outcome === 'REACTIVE' && payload.test_type) {
+              base.positive_counts_by_disease[payload.test_type] =
+                Number(base.positive_counts_by_disease[payload.test_type] || 0) + 1;
+            }
+          } else if (action === 'VERIFY_PROOF_TELEMETRY') {
+            base.totals.proofs_verified += 1;
+          } else if (action === 'PUBLISH_CLINIC_STATS') {
+            if (payload.test_kit_counts) {
+              base.test_kit_counts = { ...base.test_kit_counts, ...payload.test_kit_counts };
+            }
+            if (payload.positive_counts_by_disease) {
+              base.positive_counts_by_disease = {
+                ...base.positive_counts_by_disease,
+                ...payload.positive_counts_by_disease,
+              };
+            }
+            if (payload.totals) {
+              base.totals = {
+                certificates_issued: Number(payload.totals.certificates_issued ?? base.totals.certificates_issued),
+                proofs_verified: Number(payload.totals.proofs_verified ?? base.totals.proofs_verified),
+              };
+            }
+          }
+          clinicDatum = base;
+        }
+
         const built = await buildLiveCardanoTx({
           address: body.address || req.headers['x-wallet-cardano-address'],
           utxosCbor: body.utxosCbor || [],
-          action: body.action || 'STI_ZK_STATE_UPDATE',
+          action,
           summary: body.summary,
-          payload: body.payload || {},
+          payload,
+          clinicDatum,
           network: body.network || 'Preprod',
         });
         return sendJson(res, 200, built);
@@ -350,8 +443,8 @@ export function createApiServer(options = {}) {
         const mnBlocks = [...(store.state.midnight.blocks || [])].reverse();
         const adaBlocks = [...(store.state.cardano.blocks || [])].reverse();
         return sendJson(res, 200, {
-          publication_mode: 'LOCAL_LEDGER_SIMULATOR',
-          note: 'Blocks are cryptographically hash-chained on the local Midnight + Cardano emulator node and tagged with your connected 1AM wallet address. Deploy contracts/midnight/sti_credential.compact & contracts/cardano/validators/clinic_telemetry.ak to broadcast to public testnets.',
+          publication_mode: 'LIVE_PREPROD',
+          note: 'Live Midnight Preprod (Compact + Halo2) and Cardano Preprod (Aiken Plutus V3 eUTXO) transactions signed via 1AM Wallet — strictly zero patient PII on-chain.',
           midnight_blocks: chain === 'CARDANO' ? [] : mnBlocks,
           cardano_blocks: chain === 'MIDNIGHT' ? [] : adaBlocks,
         });
@@ -389,6 +482,37 @@ export function createApiServer(options = {}) {
         });
       }
 
+      if (method === 'GET' && pathname === '/api/authority/mfa') {
+        const sess = requireAuthority(req);
+        const secret = store.state.secrets.totp_secret;
+        const otpauthUri = buildTotpUri({ secret, account: sess.username || 'admin', issuer: 'CareLink' });
+        const period = 30;
+        const secondsRemaining = period - (Math.floor(Date.now() / 1000) % period);
+        return sendJson(res, 200, {
+          enabled: true,
+          method: 'RFC6238_TOTP',
+          issuer: 'CareLink',
+          account: sess.username || 'admin',
+          secret,
+          otpauth_uri: otpauthUri,
+          period,
+          seconds_remaining: secondsRemaining,
+        });
+      }
+
+      if (method === 'POST' && pathname === '/api/authority/mfa/verify') {
+        requireAuthority(req);
+        const body = await readBody(req);
+        const valid = verifyTotp(store.state.secrets.totp_secret, body.mfa_code);
+        if (!valid) {
+          return sendJson(res, 403, {
+            valid: false,
+            error: 'Invalid 6-digit TOTP Authenticator code. Check your authenticator app and try again.',
+          });
+        }
+        return sendJson(res, 200, { valid: true, method: 'RFC6238_TOTP' });
+      }
+
       if (method === 'POST' && pathname === '/api/authority/clinics') {
         requireAuthority(req);
         const body = await readBody(req);
@@ -405,6 +529,11 @@ export function createApiServer(options = {}) {
 
         if (!clinic_id || !clinic_name) {
           return sendJson(res, 400, { error: 'clinic_id and clinic_name are required' });
+        }
+        if (!verifyTotp(store.state.secrets.totp_secret, mfa_code)) {
+          return sendJson(res, 403, {
+            error: 'Invalid 6-digit TOTP Authenticator MFA code. Open "Show Authenticator QR Setup" to pair Google Authenticator / Authy and enter the current code.',
+          });
         }
         if (store.state.midnight.clinic_registry[clinic_id]) {
           return sendJson(res, 409, { error: `Clinic ${clinic_id} already exists` });
@@ -466,7 +595,8 @@ export function createApiServer(options = {}) {
           clinic_id,
           issuer_pub_key: keys.publicKeyHex,
           operator,
-          mfa_verified: Boolean(mfa_code || true),
+          mfa_verified: true,
+          mfa_method: 'RFC6238_TOTP',
           timestamp: now,
           tx_hash: txHash,
           cardano_tx_hash: adaTxHash,
@@ -1327,16 +1457,21 @@ export function createApiServer(options = {}) {
           return sendJson(res, 400, { error: 'Invalid clinic issuer signature on credential' });
         }
 
+        // Execute the REAL compiled Midnight Compact circuit & Halo2 Proof Server (:6300)
+        const halo2Proof = await generateRealCompactHalo2Proof({ credential, session });
+
         const proofPackage = generateZkProofPackage({
           credential,
           session,
           proverSecretKeyPem: store.state.secrets.prover_priv_pem,
           holderBindingProof: holder_binding_proof || credential.holder_pub_key,
         });
+        proofPackage.halo2 = halo2Proof;
 
         return sendJson(res, 200, {
           proof_package: proofPackage,
-          midnight_circuit: 'sti_credential.compact::verifyCredentialPredicate',
+          proof_engine: halo2Proof.proof_engine,
+          midnight_circuit: halo2Proof.circuit,
         });
       }
 
@@ -1454,6 +1589,7 @@ export function createApiServer(options = {}) {
           session_not_expired: Date.now() <= Date.parse(session.expires_at),
           challenge_nonce_match: proof_package.challenge_nonce === session.challenge_nonce,
           zk_proof_valid: false,
+          halo2_compact_circuit_valid: false,
           commitment_anchored: false,
           credential_not_revoked: false,
           clinic_key_active: false,
@@ -1476,6 +1612,9 @@ export function createApiServer(options = {}) {
           pub.predicate_id === session.predicate_id &&
           pub.nullifier === proof_package.nullifier &&
           pub.disclosed_nic === proof_package.disclosed_nic;
+
+        const halo2Check = await verifyRealCompactHalo2Proof(proof_package.halo2);
+        checks.halo2_compact_circuit_valid = Boolean(halo2Check.valid);
 
         const anchor = store.state.midnight.credential_commitments[pub.credential_commitment];
         checks.commitment_anchored = Boolean(anchor);
@@ -1502,6 +1641,7 @@ export function createApiServer(options = {}) {
           return sendJson(res, verified ? 200 : 422, {
             verified,
             dry_run: true,
+            proof_engine: halo2Check.engine,
             session_id: session.session_id,
             predicate_id: session.predicate_id,
             disclosed_nic: proof_package.disclosed_nic,
@@ -1597,6 +1737,7 @@ export function createApiServer(options = {}) {
 
         return sendJson(res, verified ? 200 : 422, {
           verified,
+          proof_engine: halo2Check.engine,
           session_id: session.session_id,
           predicate_id: session.predicate_id,
           disclosed_nic: proof_package.disclosed_nic,

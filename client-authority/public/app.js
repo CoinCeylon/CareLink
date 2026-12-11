@@ -206,6 +206,38 @@ function renderClinicRows() {
 
 document.getElementById('search-clinics')?.addEventListener('input', renderClinicRows);
 
+document.getElementById('btn-toggle-mfa-qr')?.addEventListener('click', async () => {
+  const panel = document.getElementById('mfa-qr-panel');
+  if (!panel) return;
+  if (panel.style.display === 'block') {
+    panel.style.display = 'none';
+    return;
+  }
+  try {
+    const mfa = await apiRequest('/api/authority/mfa');
+    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(mfa.otpauth_uri)}`;
+    panel.style.display = 'block';
+    panel.innerHTML = `
+      <div class="stat-card card-dark" style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+        <img src="${qrSrc}" alt="CareLink Admin TOTP QR" width="144" height="144" style="border-radius:14px; background:#fff; padding:8px;" />
+        <div style="flex:1; min-width:200px;">
+          <div class="stat-label">RFC 6238 TOTP Authenticator Setup</div>
+          <div style="font-size:15px; font-weight:800; margin-top:4px; color:var(--lime);">Scan with Google Authenticator / Authy</div>
+          <p class="subtitle" style="margin:6px 0 10px; font-size:12.5px;">
+            Scan this QR code once on your phone. Enter the rolling 6-digit code whenever registering a new clinic.
+          </p>
+          <div class="mono" style="font-size:12px;">
+            <strong>Account:</strong> ${escapeHtml(mfa.issuer)}:${escapeHtml(mfa.account)}<br/>
+            <strong>Manual Key:</strong> <code>${escapeHtml(mfa.secret)}</code>
+          </div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    showToast(err.message, true);
+  }
+});
+
 document.getElementById('form-onboard').addEventListener('submit', async (e) => {
   e.preventDefault();
   const submitBtn = e.target.querySelector('button[type="submit"]');
@@ -217,15 +249,22 @@ document.getElementById('form-onboard').addEventListener('submit', async (e) => 
     const operator = document.getElementById('operator').value.trim();
     const mfaCode = document.getElementById('mfa_code').value.trim();
 
-    showToast('Publishing to Midnight Preprod (if deployed) & Cardano Preprod via 1AM Wallet...');
+    // 1. Cryptographically verify the 6-digit TOTP code BEFORE prompting 1AM Wallet!
+    await apiRequest('/api/authority/mfa/verify', {
+      method: 'POST',
+      body: { mfa_code: mfaCode },
+    });
+
+    showToast('TOTP MFA verified ✓ — publishing to Midnight Preprod & Cardano Preprod via 1AM Wallet...');
     const liveMn = await publishLiveToMidnight({
       circuitId: 'setClinicStatus',
       args: [clinicId, 'ACTIVE'],
     });
     const liveAda = await publishLiveToCardano({
       action: 'INIT_CLINIC_DATUM',
-      summary: `STI-ZK Authority: Onboard ${clinicId} (${clinicName})`,
+      summary: `CareLink Authority: Onboard ${clinicId} (${clinicName})`,
       payload: { clinic_id: clinicId, clinic_name: clinicName, status: 'ACTIVE' },
+      force: true,
     });
 
     const res = await apiRequest('/api/authority/clinics', {
@@ -293,8 +332,9 @@ document.getElementById('clinic-table-body').addEventListener('click', async (e)
       });
       const liveAda = await publishLiveToCardano({
         action: 'CLINIC_KEY_ROTATED',
-        summary: `STI-ZK Authority: Rotate issuer key for ${clinicId}`,
+        summary: `CareLink Authority: Rotate issuer key for ${clinicId}`,
         payload: { clinic_id: clinicId, reason: 'Authority-initiated key rotation' },
+        force: true,
       });
       const res = await apiRequest(`/api/authority/clinics/${encodeURIComponent(clinicId)}/rotate-key`, {
         method: 'POST',
@@ -321,8 +361,9 @@ document.getElementById('clinic-table-body').addEventListener('click', async (e)
       });
       const liveAda = await publishLiveToCardano({
         action: `CLINIC_STATUS_${status}`,
-        summary: `STI-ZK Authority: Set ${clinicId} status to ${status}`,
+        summary: `CareLink Authority: Set ${clinicId} status to ${status}`,
         payload: { clinic_id: clinicId, status },
+        force: true,
       });
       const res = await apiRequest(`/api/authority/clinics/${encodeURIComponent(clinicId)}/status`, {
         method: 'PATCH',

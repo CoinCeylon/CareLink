@@ -25,6 +25,7 @@ server/data/*.json
 # Build, Deployment Archives & Dependencies
 # ==============================================================================
 node_modules/
+contracts/cardano/build/
 deploy/
 *.tar.gz
 *.tgz

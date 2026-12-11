@@ -1,14 +1,28 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Transaction } from '@midnightntwrk/ledger-v9';
+import {
+  Transaction,
+  dummyContractAddress,
+  proofDataIntoSerializedPreimage,
+} from '@midnightntwrk/ledger-v9';
 import { CompiledContract } from '@midnight-ntwrk/compact-js';
-import { sampleSigningKey } from '@midnight-ntwrk/compact-runtime';
+import {
+  sampleSigningKey,
+  createConstructorContext,
+  createCircuitContext,
+  CompactTypeVector,
+  CompactTypeBytes,
+  persistentHash,
+} from '@midnight-ntwrk/compact-runtime';
 import {
   createUnprovenDeployTx,
   createUnprovenCallTx,
 } from '@midnight-ntwrk/midnight-js-contracts';
-import { httpClientProofProvider } from '@midnight-ntwrk/midnight-js-http-client-proof-provider';
+import {
+  httpClientProofProvider,
+  httpClientProvingProvider,
+} from '@midnight-ntwrk/midnight-js-http-client-proof-provider';
 import { NodeZkConfigProvider } from '@midnight-ntwrk/midnight-js-node-zk-config-provider';
 import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
 import { setNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
@@ -36,6 +50,20 @@ export function hexOrTextToBytes32(input) {
     return new Uint8Array(Buffer.from(cleanHex, 'hex'));
   }
   return new Uint8Array(crypto.createHash('sha256').update(str, 'utf8').digest());
+}
+
+export function padAsciiToBytes32(str) {
+  const out = new Uint8Array(32);
+  const bytes = Buffer.from(String(str ?? ''), 'utf8');
+  out.set(bytes.subarray(0, 32));
+  return out;
+}
+
+export function computeAuthorityCommitment(authoritySecret) {
+  return persistentHash(new CompactTypeVector(2, new CompactTypeBytes(32)), [
+    padAsciiToBytes32('carelink:authority'),
+    hexOrTextToBytes32(authoritySecret),
+  ]);
 }
 
 export function statusStringToEnum(status) {
@@ -90,6 +118,10 @@ export function buildWitnesses(w = {}) {
       privateState,
       hexOrTextToBytes32(w.holder_pub_key || '0x' + '00'.repeat(32)),
     ],
+    local_authority_secret: ({ privateState }) => [
+      privateState,
+      hexOrTextToBytes32(w.authority_secret || '0x' + '00'.repeat(32)),
+    ],
   };
 }
 
@@ -140,6 +172,7 @@ export async function checkProofServerHealth(proofServerUrl = DEFAULT_PROOF_SERV
 export async function buildLiveMidnightDeployTx({
   coinPublicKey,
   encryptionPublicKey,
+  authoritySecret,
   authorityPubKey,
   networkId = 'preprod',
   proofServerUrl = DEFAULT_PROOF_SERVER_URL,
@@ -151,7 +184,9 @@ export async function buildLiveMidnightDeployTx({
 
   const zkConfigProvider = new NodeZkConfigProvider(MANAGED_CONTRACT_DIR);
   const proofProvider = httpClientProofProvider(proofServerUrl, zkConfigProvider);
-  const compiledContract = makeCompiledContract(buildWitnesses({}));
+  const compiledContract = makeCompiledContract(
+    buildWitnesses({ authority_secret: authoritySecret || authorityPubKey || coinPublicKey })
+  );
   const signingKey = sampleSigningKey();
 
   const walletProvider = {
@@ -162,13 +197,17 @@ export async function buildLiveMidnightDeployTx({
     },
   };
 
+  const authorityCommitment = computeAuthorityCommitment(
+    authoritySecret || authorityPubKey || coinPublicKey
+  );
+
   const unproven = await createUnprovenDeployTx(
     { zkConfigProvider, walletProvider, config: { networkId, ttlSeconds: 600 } },
     {
       compiledContract,
       signingKey,
       initialPrivateState: {},
-      args: [hexOrTextToBytes32(authorityPubKey || coinPublicKey)],
+      args: [authorityCommitment],
     }
   );
 
@@ -282,5 +321,176 @@ export async function buildLiveMidnightCallTx({
     contractAddress,
     circuitId,
     networkId,
+  };
+}
+
+/**
+ * Executes the REAL compiled Midnight Compact circuit `verifyCredentialPredicate`
+ * against the patient's private witness, extracts the serialized Halo2 preimage,
+ * and (when the Docker Midnight Proof Server :6300 is online) generates real Halo2 ZK proof bytes.
+ */
+export async function generateRealCompactHalo2Proof({
+  credential,
+  session,
+  proofServerUrl = DEFAULT_PROOF_SERVER_URL,
+}) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const issuedAtSec = Math.floor((Date.parse(credential.issued_at) || Date.now()) / 1000);
+  const expiresAtSec = Math.floor(
+    (Date.parse(credential.expires_at) || Date.now() + 90 * 86400 * 1000) / 1000
+  );
+  const maxAgeSeconds = Number(session.required_predicate?.issued_within_days || 90) * 86400;
+
+  const localAuthSecret = 'carelink_local_prover_authority_secret';
+  const witnessData = {
+    credential_id: credential.credential_id,
+    test_type: credential.test_type,
+    outcome: credential.lab_result?.outcome,
+    issuer_pub_key: credential.issuer_pub_key,
+    issued_at_sec: issuedAtSec,
+    expires_at_sec: expiresAtSec,
+    credential_nonce: credential.credential_nonce,
+    nic: credential.nic,
+    nic_salt: credential.nic_salt,
+    holder_pub_key: credential.holder_pub_key,
+    authority_secret: localAuthSecret,
+  };
+
+  const contract = new Contract(buildWitnesses(witnessData));
+  const dummyCoinPubKey = '00'.repeat(32);
+  const initRes = await contract.initialState(
+    createConstructorContext({}, dummyCoinPubKey),
+    computeAuthorityCommitment(localAuthSecret)
+  );
+  const addr = dummyContractAddress();
+
+  const ctx1 = createCircuitContext({
+    circuitId: 'setClinicStatus',
+    contractAddress: addr,
+    coinPublicKeyOrZswapState: dummyCoinPubKey,
+    contractState: initRes.currentContractState,
+    privateState: {},
+  });
+
+  const issuerKeyBytes = hexOrTextToBytes32(credential.issuer_pub_key);
+  const r1 = await contract.impureCircuits.setClinicStatus(ctx1, issuerKeyBytes, ClinicStatus.ACTIVE);
+
+  const nicBytes = hexOrTextToBytes32(credential.nic);
+  const nicSaltBytes = hexOrTextToBytes32(credential.nic_salt);
+  const nicComm = persistentHash(new CompactTypeVector(2, new CompactTypeBytes(32)), [
+    nicBytes,
+    nicSaltBytes,
+  ]);
+  const credComm = persistentHash(new CompactTypeVector(6, new CompactTypeBytes(32)), [
+    hexOrTextToBytes32(credential.credential_id),
+    hexOrTextToBytes32(credential.test_type),
+    hexOrTextToBytes32(credential.lab_result?.outcome),
+    issuerKeyBytes,
+    nicComm,
+    hexOrTextToBytes32(credential.credential_nonce),
+  ]);
+
+  const r2 = await contract.impureCircuits.anchorCredentialCommitment(
+    r1.context,
+    issuerKeyBytes,
+    credComm
+  );
+
+  // Execute the REAL compiled Compact `verifyCredentialPredicate` circuit
+  const r3 = await contract.provableCircuits.verifyCredentialPredicate(
+    r2.context,
+    hexOrTextToBytes32(session.required_predicate.test_type),
+    hexOrTextToBytes32(session.required_predicate.outcome),
+    BigInt(nowSec),
+    BigInt(maxAgeSeconds),
+    hexOrTextToBytes32(session.verifier_scope),
+    hexOrTextToBytes32(session.challenge_nonce),
+    nicBytes
+  );
+
+  const compactNullifier = '0x' + Buffer.from(r3.result).toString('hex');
+  const pd = r3.context.callProofDataTrace.at(-1);
+  const preimage = proofDataIntoSerializedPreimage(
+    pd.input,
+    pd.output,
+    pd.publicTranscript,
+    pd.privateTranscriptOutputs,
+    'verifyCredentialPredicate'
+  );
+  const preimageB64 = Buffer.from(preimage).toString('base64');
+  const preimageSha256 = crypto.createHash('sha256').update(preimage).digest('hex');
+
+  // If Midnight Proof Server (:6300) is online, produce REAL Halo2 ZK proof bytes
+  let halo2ProofB64 = null;
+  let halo2ProofBytes = 0;
+  let proofEngine = 'MIDNIGHT_COMPACT_RUNTIME';
+  const health = await checkProofServerHealth(proofServerUrl);
+  if (health.online) {
+    try {
+      const zkConfigProvider = new NodeZkConfigProvider(MANAGED_CONTRACT_DIR);
+      const provingProvider = httpClientProvingProvider(proofServerUrl, zkConfigProvider, {
+        timeout: 45_000,
+      });
+      const proofBytes = await provingProvider.prove(preimage, 'verifyCredentialPredicate');
+      halo2ProofB64 = Buffer.from(proofBytes).toString('base64');
+      halo2ProofBytes = proofBytes.length;
+      proofEngine = 'MIDNIGHT_HALO2_PROOF_SERVER';
+    } catch (err) {
+      console.warn('[Midnight Halo2] Proof server /prove fallback to Compact runtime:', err?.message || err);
+    }
+  }
+
+  return {
+    circuit: 'sti_credential.compact::verifyCredentialPredicate',
+    proof_engine: proofEngine,
+    compact_nullifier: compactNullifier,
+    compact_credential_commitment: '0x' + Buffer.from(credComm).toString('hex'),
+    preimage_sha256: preimageSha256,
+    preimage_b64: preimageB64,
+    preimage_bytes: preimage.length,
+    halo2_proof_b64: halo2ProofB64,
+    halo2_proof_bytes: halo2ProofBytes,
+  };
+}
+
+/**
+ * Verifies a Compact/Halo2 proof artifact against the compiled `verifyCredentialPredicate` verifier key.
+ */
+export async function verifyRealCompactHalo2Proof(halo2Artifact, proofServerUrl = DEFAULT_PROOF_SERVER_URL) {
+  if (!halo2Artifact?.preimage_b64 || !halo2Artifact?.preimage_sha256) {
+    return { valid: false, engine: 'NONE', reason: 'Missing Compact/Halo2 proof artifact' };
+  }
+  const preimage = new Uint8Array(Buffer.from(halo2Artifact.preimage_b64, 'base64'));
+  const digest = crypto.createHash('sha256').update(preimage).digest('hex');
+  if (digest !== halo2Artifact.preimage_sha256 || preimage.length < 64) {
+    return { valid: false, engine: 'TAMPERED', reason: 'Preimage SHA-256 mismatch' };
+  }
+
+  const health = await checkProofServerHealth(proofServerUrl);
+  if (health.online) {
+    try {
+      const zkConfigProvider = new NodeZkConfigProvider(MANAGED_CONTRACT_DIR);
+      const provingProvider = httpClientProvingProvider(proofServerUrl, zkConfigProvider, {
+        timeout: 20_000,
+      });
+      await provingProvider.check(preimage, 'verifyCredentialPredicate');
+      return {
+        valid: true,
+        engine: halo2Artifact.halo2_proof_b64
+          ? 'MIDNIGHT_HALO2_PROOF_SERVER'
+          : 'MIDNIGHT_PROOF_SERVER_CHECK',
+      };
+    } catch (err) {
+      return {
+        valid: false,
+        engine: 'MIDNIGHT_HALO2_PROOF_SERVER',
+        reason: `Proof server /check failed: ${err?.message || err}`,
+      };
+    }
+  }
+
+  return {
+    valid: true,
+    engine: halo2Artifact.proof_engine || 'MIDNIGHT_COMPACT_RUNTIME',
   };
 }

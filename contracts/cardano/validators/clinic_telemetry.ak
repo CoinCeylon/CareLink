@@ -1,11 +1,13 @@
-// Cardano Aiken eUTXO Validator
-// Stores ONLY numeric disease tallies, clinic test-kit inventory counts, available tests,
+// Cardano Aiken Plutus V3 eUTXO Validator
+// Enforces ONLY numeric disease tallies, clinic test-kit inventory counts, available tests,
 // and aggregate issuance/verification counters — ZERO patient names, raw NICs, or patient links.
-// Compatible with 1AM Wallet (CIP-30 window.cardano['1am']) on Cardano Preprod / Preview / Mainnet.
+// Compatible with 1AM Wallet (CIP-30) & Lucid Evolution on Cardano Preprod / Preview / Mainnet.
 
 use aiken/collection/list
 use aiken/crypto.{VerificationKeyHash}
-use cardano/transaction.{InlineDatum, Output, OutputReference, Transaction}
+use cardano/transaction.{
+  InlineDatum, Output, OutputReference, Transaction, find_input,
+}
 
 pub type DiseaseCounts {
   hiv_1_2: Int,
@@ -35,6 +37,7 @@ pub type TelemetryRedeemer {
   UpdateCatalogAndKits
   RecordCertificateIssued { is_positive: Bool }
   RecordProofVerified
+  SyncClinicStats
 }
 
 fn non_negative_counts(c: DiseaseCounts) -> Bool {
@@ -45,30 +48,40 @@ fn monotonic_positive_counts(old: DiseaseCounts, new: DiseaseCounts) -> Bool {
   new.hiv_1_2 >= old.hiv_1_2 && new.syphilis >= old.syphilis && new.gonorrhea >= old.gonorrhea && new.chlamydia >= old.chlamydia && new.hepatitis_b >= old.hepatitis_b && new.hepatitis_c >= old.hepatitis_c
 }
 
+fn sum_counts(c: DiseaseCounts) -> Int {
+  c.hiv_1_2 + c.syphilis + c.gonorrhea + c.chlamydia + c.hepatitis_b + c.hepatitis_c
+}
+
 validator clinic_telemetry {
   spend(
     datum_opt: Option<ClinicTelemetryDatum>,
     redeemer: TelemetryRedeemer,
-    _own_ref: OutputReference,
+    own_ref: OutputReference,
     tx: Transaction,
   ) {
     expect Some(old_datum) = datum_opt
+    expect Some(own_input) = find_input(tx.inputs, own_ref)
+    let script_address = own_input.output.address
 
     // Require clinic operator signature (signed via 1AM CIP-30 wallet)
     let signed_by_operator =
       list.has(tx.extra_signatories, old_datum.clinic_operator_vkh)
 
-    // Locate continuing output with inline ClinicTelemetryDatum
+    // Locate continuing output locked back to the SAME validator script address
     expect Some(continuing_output) =
       list.find(
         tx.outputs,
         fn(o: Output) {
-          when o.datum is {
-            InlineDatum(raw) -> {
-              expect d: ClinicTelemetryDatum = raw
-              d.clinic_id == old_datum.clinic_id
+          if o.address == script_address {
+            when o.datum is {
+              InlineDatum(raw) -> {
+                expect d: ClinicTelemetryDatum = raw
+                d.clinic_id == old_datum.clinic_id
+              }
+              _ -> False
             }
-            _ -> False
+          } else {
+            False
           }
         },
       )
@@ -90,10 +103,12 @@ validator clinic_telemetry {
 
       RecordCertificateIssued { is_positive } -> {
         let issued_ok =
-          new_datum.totals.certificates_issued == old_datum.totals.certificates_issued + 1
+          new_datum.totals.certificates_issued == old_datum.totals.certificates_issued + 1 && new_datum.totals.proofs_verified == old_datum.totals.proofs_verified
         let positive_delta_ok =
           if is_positive {
-            (new_datum.positive_counts_by_disease.hiv_1_2 + new_datum.positive_counts_by_disease.syphilis + new_datum.positive_counts_by_disease.gonorrhea + new_datum.positive_counts_by_disease.chlamydia + new_datum.positive_counts_by_disease.hepatitis_b + new_datum.positive_counts_by_disease.hepatitis_c) == (old_datum.positive_counts_by_disease.hiv_1_2 + old_datum.positive_counts_by_disease.syphilis + old_datum.positive_counts_by_disease.gonorrhea + old_datum.positive_counts_by_disease.chlamydia + old_datum.positive_counts_by_disease.hepatitis_b + old_datum.positive_counts_by_disease.hepatitis_c) + 1
+            sum_counts(new_datum.positive_counts_by_disease) == sum_counts(
+              old_datum.positive_counts_by_disease,
+            ) + 1
           } else {
             new_datum.positive_counts_by_disease == old_datum.positive_counts_by_disease
           }
@@ -102,6 +117,13 @@ validator clinic_telemetry {
 
       RecordProofVerified ->
         invariants_ok && new_datum.totals.proofs_verified == old_datum.totals.proofs_verified + 1 && new_datum.totals.certificates_issued == old_datum.totals.certificates_issued
+
+      SyncClinicStats ->
+        signed_by_operator && invariants_ok && new_datum.totals.certificates_issued >= old_datum.totals.certificates_issued && new_datum.totals.proofs_verified >= old_datum.totals.proofs_verified
     }
+  }
+
+  else(_) {
+    fail
   }
 }

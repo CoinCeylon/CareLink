@@ -156,6 +156,9 @@ export class Contract {
     if (typeof(witnesses_0.local_holder_secret) !== 'function') {
       throw new __compactRuntime.CompactError('first (witnesses) argument to Contract constructor does not contain a function-valued field named local_holder_secret');
     }
+    if (typeof(witnesses_0.local_authority_secret) !== 'function') {
+      throw new __compactRuntime.CompactError('first (witnesses) argument to Contract constructor does not contain a function-valued field named local_authority_secret');
+    }
     this.witnesses = witnesses_0;
     this.circuits = {
       setClinicStatus: async (...args_1) => {
@@ -168,21 +171,21 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('setClinicStatus',
                                      'argument 1 (as invoked from Typescript)',
-                                     'sti_credential.compact line 43 char 1',
+                                     'sti_credential.compact line 45 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(issuerPubKey_0.buffer instanceof ArrayBuffer && issuerPubKey_0.BYTES_PER_ELEMENT === 1 && issuerPubKey_0.length === 32)) {
           __compactRuntime.typeError('setClinicStatus',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'sti_credential.compact line 43 char 1',
+                                     'sti_credential.compact line 45 char 1',
                                      'Bytes<32>',
                                      issuerPubKey_0)
         }
         if (!(typeof(newStatus_0) === 'number' && newStatus_0 >= 0 && newStatus_0 <= 3)) {
           __compactRuntime.typeError('setClinicStatus',
                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                     'sti_credential.compact line 43 char 1',
+                                     'sti_credential.compact line 45 char 1',
                                      'Enum<ClinicStatus, UNKNOWN, ACTIVE, SUSPENDED, REVOKED>',
                                      newStatus_0)
         }
@@ -214,21 +217,21 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('anchorCredentialCommitment',
                                      'argument 1 (as invoked from Typescript)',
-                                     'sti_credential.compact line 51 char 1',
+                                     'sti_credential.compact line 59 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(issuerPubKey_0.buffer instanceof ArrayBuffer && issuerPubKey_0.BYTES_PER_ELEMENT === 1 && issuerPubKey_0.length === 32)) {
           __compactRuntime.typeError('anchorCredentialCommitment',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'sti_credential.compact line 51 char 1',
+                                     'sti_credential.compact line 59 char 1',
                                      'Bytes<32>',
                                      issuerPubKey_0)
         }
         if (!(credentialCommitment_0.buffer instanceof ArrayBuffer && credentialCommitment_0.BYTES_PER_ELEMENT === 1 && credentialCommitment_0.length === 32)) {
           __compactRuntime.typeError('anchorCredentialCommitment',
                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                     'sti_credential.compact line 51 char 1',
+                                     'sti_credential.compact line 59 char 1',
                                      'Bytes<32>',
                                      credentialCommitment_0)
         }
@@ -259,14 +262,14 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('revokeCredential',
                                      'argument 1 (as invoked from Typescript)',
-                                     'sti_credential.compact line 62 char 1',
+                                     'sti_credential.compact line 72 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(credentialIdHash_0.buffer instanceof ArrayBuffer && credentialIdHash_0.BYTES_PER_ELEMENT === 1 && credentialIdHash_0.length === 32)) {
           __compactRuntime.typeError('revokeCredential',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'sti_credential.compact line 62 char 1',
+                                     'sti_credential.compact line 72 char 1',
                                      'Bytes<32>',
                                      credentialIdHash_0)
         }
@@ -302,56 +305,56 @@ export class Contract {
         if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 1 (as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
         if (!(requiredTestTypeHash_0.buffer instanceof ArrayBuffer && requiredTestTypeHash_0.BYTES_PER_ELEMENT === 1 && requiredTestTypeHash_0.length === 32)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 1 (argument 2 as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'Bytes<32>',
                                      requiredTestTypeHash_0)
         }
         if (!(requiredOutcomeHash_0.buffer instanceof ArrayBuffer && requiredOutcomeHash_0.BYTES_PER_ELEMENT === 1 && requiredOutcomeHash_0.length === 32)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 2 (argument 3 as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'Bytes<32>',
                                      requiredOutcomeHash_0)
         }
         if (!(typeof(currentTimestamp_0) === 'bigint' && currentTimestamp_0 >= 0n && currentTimestamp_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 3 (argument 4 as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'Uint<0..18446744073709551616>',
                                      currentTimestamp_0)
         }
         if (!(typeof(maxAgeSeconds_0) === 'bigint' && maxAgeSeconds_0 >= 0n && maxAgeSeconds_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 4 (argument 5 as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'Uint<0..18446744073709551616>',
                                      maxAgeSeconds_0)
         }
         if (!(verifierScope_0.buffer instanceof ArrayBuffer && verifierScope_0.BYTES_PER_ELEMENT === 1 && verifierScope_0.length === 32)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 5 (argument 6 as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'Bytes<32>',
                                      verifierScope_0)
         }
         if (!(challengeNonce_0.buffer instanceof ArrayBuffer && challengeNonce_0.BYTES_PER_ELEMENT === 1 && challengeNonce_0.length === 32)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 6 (argument 7 as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'Bytes<32>',
                                      challengeNonce_0)
         }
         if (!(disclosedNic_0.buffer instanceof ArrayBuffer && disclosedNic_0.BYTES_PER_ELEMENT === 1 && disclosedNic_0.length === 32)) {
           __compactRuntime.typeError('verifyCredentialPredicate',
                                      'argument 7 (argument 8 as invoked from Typescript)',
-                                     'sti_credential.compact line 74 char 1',
+                                     'sti_credential.compact line 84 char 1',
                                      'Bytes<32>',
                                      disclosedNic_0)
         }
@@ -413,7 +416,7 @@ export class Contract {
     if (!(initialAuthority_0.buffer instanceof ArrayBuffer && initialAuthority_0.BYTES_PER_ELEMENT === 1 && initialAuthority_0.length === 32)) {
       __compactRuntime.typeError('Contract state constructor',
                                  'argument 1 (argument 2 as invoked from Typescript)',
-                                 'sti_credential.compact line 38 char 1',
+                                 'sti_credential.compact line 39 char 1',
                                  'Bytes<32>',
                                  initialAuthority_0)
     }
@@ -711,11 +714,46 @@ export class Contract {
     });
     return result_0;
   }
+  _local_authority_secret_0(context, partialProofData) {
+    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.callContext.currentQueryContext.state), context.callContext.currentPrivateState, context.callContext.currentQueryContext.address);
+    const [nextPrivateState_0, result_0] = this.witnesses.local_authority_secret(witnessContext_0);
+    context.callContext.currentPrivateState = nextPrivateState_0;
+    if (!(result_0.buffer instanceof ArrayBuffer && result_0.BYTES_PER_ELEMENT === 1 && result_0.length === 32)) {
+      __compactRuntime.typeError('local_authority_secret',
+                                 'return value',
+                                 'sti_credential.compact line 37 char 1',
+                                 'Bytes<32>',
+                                 result_0)
+    }
+    partialProofData.privateTranscriptOutputs.push({
+      value: _descriptor_0.toValue(result_0),
+      alignment: _descriptor_0.alignment()
+    });
+    return result_0;
+  }
   async _setClinicStatus_0(context,
                            partialProofData,
                            issuerPubKey_0,
                            newStatus_0)
   {
+    const authSecret_0 = this._local_authority_secret_0(context,
+                                                        partialProofData);
+    const derivedAuthority_0 = this._persistentHash_0([new Uint8Array([99, 97, 114, 101, 108, 105, 110, 107, 58, 97, 117, 116, 104, 111, 114, 105, 116, 121, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+                                                       authSecret_0]);
+    __compactRuntime.assert(this._equal_0(derivedAuthority_0,
+                                          _descriptor_0.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                                                    partialProofData,
+                                                                                                    [
+                                                                                                     { dup: { n: 0 } },
+                                                                                                     { idx: { cached: false,
+                                                                                                              pushPath: false,
+                                                                                                              path: [
+                                                                                                                     { tag: 'value',
+                                                                                                                       value: { value: _descriptor_14.toValue(0n),
+                                                                                                                                alignment: _descriptor_14.alignment() } }] } },
+                                                                                                     { popeq: { cached: false,
+                                                                                                                result: undefined } }]).value)),
+                            'Unauthorized: invalid authority secret');
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
                                       [
@@ -740,6 +778,24 @@ export class Contract {
                                       issuerPubKey_0,
                                       credentialCommitment_0)
   {
+    const key_0 = issuerPubKey_0;
+    __compactRuntime.assert(_descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                                      partialProofData,
+                                                                                      [
+                                                                                       { dup: { n: 0 } },
+                                                                                       { idx: { cached: false,
+                                                                                                pushPath: false,
+                                                                                                path: [
+                                                                                                       { tag: 'value',
+                                                                                                         value: { value: _descriptor_14.toValue(1n),
+                                                                                                                  alignment: _descriptor_14.alignment() } }] } },
+                                                                                       { push: { storage: false,
+                                                                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(key_0),
+                                                                                                                                              alignment: _descriptor_0.alignment() }).encode() } },
+                                                                                       'member',
+                                                                                       { popeq: { cached: true,
+                                                                                                  result: undefined } }]).value),
+                            'Clinic issuer key not registered on Midnight');
     const status_0 = _descriptor_3.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                partialProofData,
                                                                                [
@@ -754,7 +810,7 @@ export class Contract {
                                                                                          pushPath: false,
                                                                                          path: [
                                                                                                 { tag: 'value',
-                                                                                                  value: { value: _descriptor_0.toValue(issuerPubKey_0),
+                                                                                                  value: { value: _descriptor_0.toValue(key_0),
                                                                                                            alignment: _descriptor_0.alignment() } }] } },
                                                                                 { popeq: { cached: false,
                                                                                            result: undefined } }]).value);
@@ -834,7 +890,7 @@ export class Contract {
     const nicBytes_0 = this._local_nic_bytes_0(context, partialProofData);
     const nicSalt_0 = this._local_nic_salt_0(context, partialProofData);
     const holderSecret_0 = this._local_holder_secret_0(context, partialProofData);
-    __compactRuntime.assert(this._equal_0(nicBytes_0, disclosedNic_0),
+    __compactRuntime.assert(this._equal_1(nicBytes_0, disclosedNic_0),
                             'Disclosed NIC mismatch');
     const nicCommitment_0 = this._persistentHash_0([nicBytes_0, nicSalt_0]);
     const credCommitment_0 = this._persistentHash_1([credId_0,
@@ -897,9 +953,9 @@ export class Contract {
                                                                                                  result: undefined } }]).value);
     __compactRuntime.assert(clinicStatus_0 === 1,
                             'Issuing clinic key is not ACTIVE');
-    __compactRuntime.assert(this._equal_1(testTypeHash_0, requiredTestTypeHash_0),
+    __compactRuntime.assert(this._equal_2(testTypeHash_0, requiredTestTypeHash_0),
                             'Test type predicate failed');
-    __compactRuntime.assert(this._equal_2(outcomeHash_0, requiredOutcomeHash_0),
+    __compactRuntime.assert(this._equal_3(outcomeHash_0, requiredOutcomeHash_0),
                             'Outcome predicate failed');
     let t_0;
     __compactRuntime.assert((t_0 = currentTimestamp_0, t_0 < expiresAt_0),
@@ -975,6 +1031,10 @@ export class Contract {
     return true;
   }
   _equal_2(x0, y0) {
+    if (!x0.every((x, i) => y0[i] === x)) { return false; }
+    return true;
+  }
+  _equal_3(x0, y0) {
     if (!x0.every((x, i) => y0[i] === x)) { return false; }
     return true;
   }
@@ -1393,13 +1453,14 @@ const _dummyContract = new Contract({
   local_credential_nonce: (...args) => undefined,
   local_nic_bytes: (...args) => undefined,
   local_nic_salt: (...args) => undefined,
-  local_holder_secret: (...args) => undefined
+  local_holder_secret: (...args) => undefined,
+  local_authority_secret: (...args) => undefined
 });
 export const pureCircuits = {};
 export const expectedVk = {
-  'anchorCredentialCommitment': '6a274e671ef0b5f536e256437823e79bc3f870ae897b1a9fdbdd518a7397976f',
+  'anchorCredentialCommitment': '6c60839485d67e798f978373ef22f4b20a6f7f8114621ffde314bd43df69f276',
   'revokeCredential': '4385dda9ef81d6d5e3a0a96985ffe4ff43b7c3d9e11edbf2d080cbe9e585d505',
-  'setClinicStatus': '7987e2f19b7c2ef85a5f6d43fc79bdc374e67fed9e043325c65ba86f76a4905c',
+  'setClinicStatus': 'cff6524af4d17f5319855625b2844d13dbbd4af183be94fc4ea76e4922b12b14',
   'verifyCredentialPredicate': '760540a0e910462e025cdedca09bfb69ac1e02f66ee7e2cbf6498de3826b4056',
 };
 

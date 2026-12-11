@@ -514,10 +514,16 @@ document.getElementById('form-issue').addEventListener('submit', async (e) => {
     const testType = document.getElementById('issue-test-type').value;
     const outcome = document.getElementById('issue-outcome').value;
 
-    showToast('Anchoring per-test certificate commitment LIVE on Midnight Preprod via 1AM Wallet...');
+    showToast('Anchoring certificate on Midnight Preprod & updating Plutus V3 telemetry on Cardano Preprod via 1AM Wallet...');
     const liveMn = await publishLiveToMidnight({
       circuitId: 'anchorCredentialCommitment',
       args: [activeClinicId, `${activeClinicId}:${testType}:${Date.now()}`],
+    });
+    const liveAda = await publishLiveToCardano({
+      action: 'ISSUE_CERTIFICATE_TELEMETRY',
+      summary: `CareLink Clinic ${activeClinicId}: Issued ${testType} certificate`,
+      payload: { clinic_id: activeClinicId, test_type: testType, outcome },
+      force: true,
     });
 
     const res = await apiRequest(`/api/clinic/${encodeURIComponent(activeClinicId)}/issue-certificate`, {
@@ -531,13 +537,15 @@ document.getElementById('form-issue').addEventListener('submit', async (e) => {
         holder_pub_key: document.getElementById('issue-holder-pub').value.trim(),
         nic_physically_verified: document.getElementById('issue-nic-checked').checked,
         ...liveMn,
+        ...liveAda,
       },
     });
     renderBlockReceipt(document.getElementById('issue-receipt'), {
       midnightBlock: res.midnight_block,
-      label: liveMn.midnight_tx_hash
-        ? `LIVE on Midnight Preprod — Certificate ${res.credential.credential_id}`
-        : `Certificate ${res.credential.credential_id} Anchored on Midnight`,
+      cardanoBlock: res.cardano_block,
+      label: liveMn.midnight_tx_hash || liveAda.cardano_tx_hash
+        ? `LIVE on Midnight & Cardano Preprod — Certificate ${res.credential.credential_id}`
+        : `Certificate ${res.credential.credential_id} Anchored`,
     });
     document.getElementById('issued-output').style.display = 'block';
     document.getElementById('issued-json').textContent = JSON.stringify(res, null, 2);

@@ -474,6 +474,16 @@ export async function openChainExplorerModal() {
   try {
     const data = await fetchAllBlocks('ALL');
     closeActiveModal();
+    const liveMnBlocks = (data.midnight_blocks || []).filter(
+      (b) => b.publication_mode === 'LIVE_PREPROD' || b.publication_mode === 'LIVE_MAINNET' || b.publication_mode === 'LIVE_TESTNET'
+    );
+    const liveAdaBlocks = (data.cardano_blocks || []).filter(
+      (b) =>
+        Boolean(b.explorer_url) ||
+        b.publication_mode === 'LIVE_PREPROD' ||
+        b.publication_mode === 'LIVE_MAINNET' ||
+        b.publication_mode === 'LIVE_TESTNET'
+    );
     const backdrop = document.createElement('div');
     backdrop.id = 'block-inspector-modal';
     backdrop.className = 'modal-backdrop';
@@ -484,53 +494,55 @@ export async function openChainExplorerModal() {
           <button id="btn-close-modal" class="btn-secondary">Close</button>
         </div>
         <p class="subtitle">${escapeHtml(data.note)}</p>
-        <h3>Midnight Blocks (${data.midnight_blocks.length})</h3>
+        <h3>Live Midnight Preprod Blocks (${liveMnBlocks.length})</h3>
         <div style="overflow-x:auto; margin-bottom:18px;">
           <table>
             <thead><tr><th>#</th><th>Action</th><th>Tx Hash</th><th>Wallet</th><th>Inspect</th></tr></thead>
             <tbody>
-              ${data.midnight_blocks
-                .map((b) => {
-                  const isLive = b.publication_mode === 'LIVE_PREPROD';
-                  return `<tr>
-                    <td class="mono">#${b.block_height}</td>
-                    <td><strong>${escapeHtml(b.action)}</strong> ${isLive ? badge('ACTIVE') : ''}</td>
-                    <td class="mono">${escapeHtml(shortHash(b.tx_hash, 10, 6))}</td>
-                    <td class="mono">${escapeHtml(b.wallet_mode)}</td>
-                    <td>
-                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn-link-block" data-inspect-tx="${escapeHtml(b.tx_hash)}">View Block</button>
-                        ${isLive ? `<button type="button" class="btn-link-block" data-mn-search="${escapeHtml(b.tx_hash)}" style="border-color:var(--success); color:var(--success);">Copy &amp; Explorer ↗</button>` : ''}
-                      </div>
-                    </td>
-                  </tr>`;
-                })
-                .join('')}
+              ${
+                liveMnBlocks.length
+                  ? liveMnBlocks
+                      .map((b) => `<tr>
+                        <td class="mono">#${b.block_height}</td>
+                        <td><strong>${escapeHtml(b.action)}</strong> ${badge('ACTIVE')}</td>
+                        <td class="mono">${escapeHtml(shortHash(b.tx_hash, 10, 6))}</td>
+                        <td class="mono">${escapeHtml(b.wallet_mode)}</td>
+                        <td>
+                          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn-link-block" data-inspect-tx="${escapeHtml(b.tx_hash)}">View Block</button>
+                            <button type="button" class="btn-link-block" data-mn-search="${escapeHtml(b.tx_hash)}" style="border-color:var(--success); color:var(--success);">Copy &amp; Explorer ↗</button>
+                          </div>
+                        </td>
+                      </tr>`)
+                      .join('')
+                  : `<tr><td colspan="5" style="color:var(--muted); text-align:center; padding:16px;">No live Midnight Preprod blocks published yet.</td></tr>`
+              }
             </tbody>
           </table>
         </div>
-        <h3>Cardano eUTXO Blocks (${data.cardano_blocks.length})</h3>
+        <h3>Live Cardano Plutus V3 Blocks (${liveAdaBlocks.length})</h3>
         <div style="overflow-x:auto;">
           <table>
             <thead><tr><th>#</th><th>Slot</th><th>Action</th><th>Tx Hash</th><th>Inspect</th></tr></thead>
             <tbody>
-              ${data.cardano_blocks
-                .map((b) => {
-                  const isLive = Boolean(b.explorer_url) || b.publication_mode === 'LIVE_PREPROD';
-                  return `<tr>
-                    <td class="mono">#${b.block_height}</td>
-                    <td class="mono">${b.slot}</td>
-                    <td><strong>${escapeHtml(b.action)}</strong> ${isLive ? badge('ACTIVE') : ''}</td>
-                    <td class="mono">${escapeHtml(shortHash(b.tx_hash, 10, 6))}</td>
-                    <td>
-                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn-link-block" data-inspect-tx="${escapeHtml(b.tx_hash)}">View Block</button>
-                        ${b.explorer_url ? `<a href="${escapeHtml(b.explorer_url)}" target="_blank" rel="noopener" class="btn-link-block" style="text-decoration:none; border-color:var(--success); color:var(--success);">Cardanoscan ↗</a>` : ''}
-                      </div>
-                    </td>
-                  </tr>`;
-                })
-                .join('')}
+              ${
+                liveAdaBlocks.length
+                  ? liveAdaBlocks
+                      .map((b) => `<tr>
+                        <td class="mono">#${b.block_height}</td>
+                        <td class="mono">${b.slot}</td>
+                        <td><strong>${escapeHtml(b.action)}</strong> ${badge('ACTIVE')}</td>
+                        <td class="mono">${escapeHtml(shortHash(b.tx_hash, 10, 6))}</td>
+                        <td>
+                          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn-link-block" data-inspect-tx="${escapeHtml(b.tx_hash)}">View Block</button>
+                            ${b.explorer_url ? `<a href="${escapeHtml(b.explorer_url)}" target="_blank" rel="noopener" class="btn-link-block" style="text-decoration:none; border-color:var(--success); color:var(--success);">Cardanoscan ↗</a>` : ''}
+                          </div>
+                        </td>
+                      </tr>`)
+                      .join('')
+                  : `<tr><td colspan="5" style="color:var(--muted); text-align:center; padding:16px;">No live Cardano Preprod blocks published yet.</td></tr>`
+              }
             </tbody>
           </table>
         </div>

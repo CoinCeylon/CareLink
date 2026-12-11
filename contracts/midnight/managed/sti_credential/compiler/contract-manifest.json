@@ -8,39 +8,39 @@
     "type": "directory",
     "contract-info.json": {
       "type": "file",
-      "size": 6073,
-      "hash": "d075ab00b509f71e293bbd7e7bcf9dbff5db58444042593090b97818c26401f1"
+      "size": 6238,
+      "hash": "c9a1ff0bee8184adaa5e878ba49e67d4e26495b1cc28501843f17bfd897a17f9"
     }
   },
   "contract": {
     "type": "directory",
     "index.d.ts": {
       "type": "file",
-      "size": 6347,
-      "hash": "dc38cd30a88a79be24e7fb549ef4b37a1cf3d4278a67f322c1b6a1c10a68fa41"
+      "size": 6445,
+      "hash": "f420129ed7b766ae389803669ff236de67ca95ba3d55f73957e376ac2164001e"
     },
     "index.js": {
       "type": "file",
-      "size": 98947,
-      "hash": "4cd4538cf066000b89f5279fa3dbfd6cca4b6fd549953f5dfb7a646c12e38361"
+      "size": 104536,
+      "hash": "57abfa52bd4f4ce81eec5ca2bc31e1c0a68bf803e5dd08326e470e43e6ca161f"
     },
     "index.js.map": {
       "type": "file",
-      "size": 3966,
-      "hash": "83800b7f3d9cbb5659b0b79a812937e4c8ce277224f75b55060e4e013407908c"
+      "size": 4157,
+      "hash": "aa08cf01eeee82225042672182f97f1cd511a0aa208e90e8aba041e5d7336001"
     }
   },
   "zkir": {
     "type": "directory",
     "anchorCredentialCommitment.bzkir": {
       "type": "file",
-      "size": 628,
-      "hash": "aa74f82b874792ea9a5c51ed8573e7c66f36aad5fbf4575a37dd9638663daebf"
+      "size": 801,
+      "hash": "9e7993ad3cdb23ba6675ce424f2db0557546dfce634cd51e1513f019704479ce"
     },
     "anchorCredentialCommitment.zkir": {
       "type": "file",
-      "size": 1906,
-      "hash": "0dcfdd12611ac23d59a54c356853d2efdfcc733e113ada0dcf518213b7fc7117"
+      "size": 2453,
+      "hash": "5c0649f5d17100d6ab00247e2517841f5a05a5fa6c827559bb72f62a4fa52d8b"
     },
     "revokeCredential.bzkir": {
       "type": "file",
@@ -54,13 +54,13 @@
     },
     "setClinicStatus.bzkir": {
       "type": "file",
-      "size": 311,
-      "hash": "fdb02295c16d5e26c10dad1c183487291aca95fe8d1c754152171ae617ca4739"
+      "size": 727,
+      "hash": "6ce2019cf0cf3825943006779e4f67433569b916d8f0411f2518d743098cd1fb"
     },
     "setClinicStatus.zkir": {
       "type": "file",
-      "size": 972,
-      "hash": "ed55d0c6f18f958f93af097fa4aa33a1add6e1f48ae168358963e7f2a24faf4e"
+      "size": 2443,
+      "hash": "5c3f1273a0d57d796af2b9f283bd7e4b36afc69b10f5d06c6e6a4b624363e106"
     },
     "verifyCredentialPredicate.bzkir": {
       "type": "file",
@@ -77,13 +77,13 @@
     "type": "directory",
     "anchorCredentialCommitment.prover": {
       "type": "file",
-      "size": 224580,
-      "hash": "618a5c222101f211b77bb1a62fbe9e2e16d7b8d7423c16702911162e99691ad6"
+      "size": 445937,
+      "hash": "74cb6418f44114dd938dce9e127f36d27b8c82b4876ea73e69cca481c31036f1"
     },
     "anchorCredentialCommitment.verifier": {
       "type": "file",
       "size": 1353,
-      "hash": "6a274e671ef0b5f536e256437823e79bc3f870ae897b1a9fdbdd518a7397976f"
+      "hash": "6c60839485d67e798f978373ef22f4b20a6f7f8114621ffde314bd43df69f276"
     },
     "revokeCredential.prover": {
       "type": "file",
@@ -97,13 +97,13 @@
     },
     "setClinicStatus.prover": {
       "type": "file",
-      "size": 224263,
-      "hash": "9cfab27608922aec965b74d94b518f6a1b8620174b4d71ab6d368d438aa23194"
+      "size": 11277287,
+      "hash": "e7173b2b34d5f75f79e05c1cdfd420b6f15df47333c5679009506d634d3381e0"
     },
     "setClinicStatus.verifier": {
       "type": "file",
-      "size": 1353,
-      "hash": "7987e2f19b7c2ef85a5f6d43fc79bdc374e67fed9e043325c65ba86f76a4905c"
+      "size": 2121,
+      "hash": "cff6524af4d17f5319855625b2844d13dbbd4af183be94fc4ea76e4922b12b14"
     },
     "verifyCredentialPredicate.prover": {
       "type": "file",

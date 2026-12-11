@@ -104,17 +104,25 @@ async function loadTelemetry() {
     telemetryClinicsCache = data.clinics;
     renderTelemetryClinics();
 
-    document.getElementById('tx-history-body').innerHTML = data.recent_cardano_txs
-      .map(
-        (tx) => `
+    const liveTxs = (data.recent_cardano_txs || []).filter(
+      (tx) =>
+        tx.publication_mode === 'LIVE_PREPROD' ||
+        tx.publication_mode === 'LIVE_MAINNET' ||
+        tx.publication_mode === 'LIVE_TESTNET' ||
+        Boolean(tx.explorer_url)
+    );
+    document.getElementById('tx-history-body').innerHTML = liveTxs.length
+      ? liveTxs
+          .map(
+            (tx) => `
         <tr>
           <td class="mono">${new Date(tx.timestamp).toLocaleString()}</td>
           <td class="mono">${escapeHtml(tx.clinic_id)}</td>
           <td><strong>${escapeHtml(tx.action)}</strong></td>
-          <td class="mono">${escapeHtml(tx.wallet_mode || 'PROTOTYPE')}</td>
+          <td class="mono">${escapeHtml(tx.wallet_mode || 'LIVE:1am')}</td>
           <td>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-link-block" data-inspect-tx="${escapeHtml(tx.tx_hash)}">${tx.explorer_url ? 'LIVE ' : ''}View Block (${escapeHtml(shortHash(tx.tx_hash, 8, 4))})</button>
+              <button class="btn-link-block" data-inspect-tx="${escapeHtml(tx.tx_hash)}">LIVE View Block (${escapeHtml(shortHash(tx.tx_hash, 8, 4))})</button>
               ${
                 tx.explorer_url
                   ? `<a href="${escapeHtml(tx.explorer_url)}" target="_blank" rel="noopener" class="btn-link-block" style="text-decoration:none; border-color:var(--success); color:var(--success);">Cardanoscan ↗</a>`
@@ -124,8 +132,9 @@ async function loadTelemetry() {
           </td>
         </tr>
       `
-      )
-      .join('');
+          )
+          .join('')
+      : `<tr><td colspan="5" style="color:var(--muted); text-align:center; padding:20px;">No live Cardano Preprod transactions published yet. Connect 1AM Wallet and publish a clinic or verification action to see live Plutus V3 transactions here.</td></tr>`;
   } catch (err) {
     showToast(err.message, true);
   }

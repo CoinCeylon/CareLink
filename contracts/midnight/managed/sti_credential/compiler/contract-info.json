@@ -232,6 +232,15 @@
         "type-name": "Bytes",
         "length": 32
       }
+    },
+    {
+      "name": "local_authority_secret",
+      "arguments": [
+      ],
+      "result type": {
+        "type-name": "Bytes",
+        "length": 32
+      }
     }
   ],
   "contracts": [
