@@ -437,7 +437,7 @@ document.getElementById('btn-export-wallet').addEventListener('click', () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `zk-health-wallet-${identity.booking_token}.json`;
+  a.download = `carelink-wallet-${identity.booking_token}.json`;
   a.click();
   URL.revokeObjectURL(url);
   showToast('Saved wallet & certificates backup file (.json) to your device!');

@@ -46,49 +46,61 @@ const PORTAL_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STI/STD ZK Health Suite — Portal Directory</title>
+  <title>CareLink — Portal Directory</title>
   <link rel="stylesheet" href="/shared/styles.css" />
 </head>
-<body>
-  <main class="container" style="max-width: 1020px; padding-top: 44px;">
-    <section class="card" style="padding: 32px;">
-      <span class="brand-badge">MIDNIGHT + CARDANO · PRIVACY-PRESERVING HEALTH</span>
-      <h1 style="margin: 14px 0 8px; font-size: 26px; font-weight: 700;">STI/STD Zero-Knowledge Credential &amp; Clinic Platform</h1>
-      <p class="subtitle">Each role operates in its own isolated portal. Choose the workspace that matches your role.</p>
-
-      <div class="grid-3" style="margin-top: 24px;">
-        <div class="stat-card" style="display:flex; flex-direction:column; justify-content:space-between;">
-          <div>
-            <span class="badge badge-warn">Portal 1 · Restricted</span>
-            <h2 style="margin: 10px 0 6px; font-size: 17px;">Health Governance &amp; Registry</h2>
-            <p class="subtitle" style="margin-bottom: 16px;">For health board administrators: deploy Midnight contract, onboard clinics, rotate &amp; revoke keys.</p>
-          </div>
-          <a href="/authority/" class="btn" style="text-decoration:none; text-align:center;">Open Administration →</a>
-        </div>
-
-        <div class="stat-card" style="display:flex; flex-direction:column; justify-content:space-between;">
-          <div>
-            <span class="badge badge-active">Portal 2 · Healthcare Staff</span>
-            <h2 style="margin: 10px 0 6px; font-size: 17px;">Clinic Operations Console</h2>
-            <p class="subtitle" style="margin-bottom: 16px;">For clinic reception &amp; labs: manage appointments, kit inventory, physical NIC check-in, and certificate issuance.</p>
-          </div>
-          <a href="/clinic/" class="btn" style="text-decoration:none; text-align:center;">Open Clinic Console →</a>
-        </div>
-
-        <div class="stat-card" style="display:flex; flex-direction:column; justify-content:space-between; border-color: var(--accent);">
-          <div>
-            <span class="badge" style="background:var(--surface-tint); color:var(--accent);">Portal 3 · Public &amp; 3rd-Party</span>
-            <h2 style="margin: 10px 0 6px; font-size: 17px;">Public Health &amp; Verification Services</h2>
-            <p class="subtitle" style="margin-bottom: 14px;">For patients, authorized screening desks, and public epidemiological analytics.</p>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <a href="/patient/" class="btn" style="text-decoration:none; text-align:center;">Patient Health Wallet →</a>
-            <a href="/verifier/" class="btn-secondary" style="text-decoration:none; text-align:center;">Verification Desk →</a>
-            <a href="/telemetry/" class="btn-secondary" style="text-decoration:none; text-align:center;">Public Health Telemetry →</a>
-          </div>
+<body class="portal-landing-body">
+  <main class="portal-frame">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom: 24px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="flux-logo-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24M2 12h6m8 0h6"/>
+          </svg>
+        </span>
+        <div>
+          <div style="font-size:18px; font-weight:800; letter-spacing:-0.03em; color:var(--obsidian);">CareLink</div>
+          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Midnight Preprod · Cardano Preprod</div>
         </div>
       </div>
-    </section>
+      <span class="brand-badge">ZERO RAW NIC ON-CHAIN · ZK CREDENTIALS</span>
+    </div>
+
+    <h1 style="margin: 0 0 8px; font-size: 32px; font-weight: 800; letter-spacing: -0.035em; color: var(--obsidian);">Health Overview &amp; Portal Directory</h1>
+    <p class="subtitle" style="max-width: 660px; margin-bottom: 26px;">Each role operates in its own isolated, privacy-preserving workspace. Choose the portal that matches your role.</p>
+
+    <div class="grid-3">
+      <div class="stat-card" style="display:flex; flex-direction:column; justify-content:space-between; padding: 24px;">
+        <div>
+          <span class="badge badge-warn">Portal 1 · Restricted</span>
+          <h2 style="margin: 14px 0 8px; font-size: 19px; font-weight: 800;">Health Governance &amp; Registry</h2>
+          <p class="subtitle" style="margin-bottom: 20px;">For health board administrators: deploy Midnight contract, onboard clinics, rotate &amp; revoke keys.</p>
+        </div>
+        <a href="/authority/" class="btn" style="text-decoration:none; text-align:center;">Open Administration →</a>
+      </div>
+
+      <div class="stat-card" style="display:flex; flex-direction:column; justify-content:space-between; padding: 24px;">
+        <div>
+          <span class="badge badge-active">Portal 2 · Healthcare Staff</span>
+          <h2 style="margin: 14px 0 8px; font-size: 19px; font-weight: 800;">Clinic Operations Console</h2>
+          <p class="subtitle" style="margin-bottom: 20px;">For clinic reception &amp; labs: manage appointments, kit inventory, physical NIC check-in, and certificate issuance.</p>
+        </div>
+        <a href="/clinic/" class="btn" style="text-decoration:none; text-align:center;">Open Clinic Console →</a>
+      </div>
+
+      <div class="stat-card card-dark" style="display:flex; flex-direction:column; justify-content:space-between; padding: 24px;">
+        <div>
+          <span class="badge" style="background: var(--lavender); color: var(--obsidian);">Portal 3 · Public &amp; 3rd-Party</span>
+          <h2 style="margin: 14px 0 8px; font-size: 19px; font-weight: 800; color: #ffffff;">Public Health &amp; Verification</h2>
+          <p class="subtitle" style="margin-bottom: 18px; color: rgba(255,255,255,0.65);">For patients, authorized screening desks, and zero-PII epidemiological analytics.</p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <a href="/patient/" class="btn" style="text-decoration:none; text-align:center;">Patient Health Wallet →</a>
+          <a href="/verifier/" class="btn-secondary" style="text-decoration:none; text-align:center; background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(255,255,255,0.16);">Verification Desk →</a>
+          <a href="/telemetry/" class="btn-secondary" style="text-decoration:none; text-align:center; background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(255,255,255,0.16);">Public Health Telemetry →</a>
+        </div>
+      </div>
+    </div>
   </main>
 </body>
 </html>`;

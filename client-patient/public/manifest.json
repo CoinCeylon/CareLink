@@ -1,9 +1,9 @@
 {
-  "name": "STI/STD ZK Patient Wallet",
-  "short_name": "ZK Health Wallet",
+  "name": "CareLink Patient Wallet",
+  "short_name": "CareLink",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#151619",
+  "theme_color": "#151619",
   "description": "Privacy-preserving STI/STD per-test certificates and Midnight ZK proof wallet"
 }

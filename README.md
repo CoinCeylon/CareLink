@@ -1,6 +1,6 @@
 <div align="center">
 
-# Privacy-Preserving STI/STD ZK Credential & Clinic Operations Suite
+# CareLink — Privacy-Preserving STI/STD ZK Credential & Clinic Operations Suite
 
 ### Dual-Chain Healthcare Privacy Platform powered by **Midnight Preprod**, **Cardano Preprod**, and **1AM Wallet**
 

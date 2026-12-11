@@ -62,7 +62,7 @@ export function renderUserBadgeInTopbar(user, onSignOut) {
   const pill = document.createElement('button');
   pill.id = 'auth-user-pill';
   pill.className = 'wallet-pill';
-  pill.style.borderColor = '#f6aea9';
+  pill.style.borderColor = 'rgba(185, 28, 28, 0.28)';
   pill.style.color = 'var(--danger)';
   pill.title = `Signed in as ${user.display_name} (${user.username}) — click to sign out`;
   pill.innerHTML = `<span>${escapeHtml(user.username)} · Sign Out</span>`;
@@ -70,19 +70,42 @@ export function renderUserBadgeInTopbar(user, onSignOut) {
   bar.appendChild(pill);
 }
 
+const TAB_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`;
+
 export function initTabs(containerSelector = 'main') {
   const root = document.querySelector(containerSelector);
   if (!root) return () => {};
   const buttons = [...root.querySelectorAll('.tab-btn[data-tab]')];
   const panels = [...root.querySelectorAll('.tab-panel[data-panel]')];
+  const sideTabContainer = document.getElementById('flux-side-tabs');
+  let sideButtons = [];
+
+  if (sideTabContainer && buttons.length > 0) {
+    const labelEl = document.getElementById('flux-side-tabs-label');
+    if (labelEl) labelEl.style.display = 'block';
+    sideTabContainer.innerHTML = buttons
+      .map((b, idx) => {
+        const cleanLabel = b.textContent.replace(/\s+\d+$/, '').trim();
+        return `<button type="button" class="flux-side-item ${b.classList.contains('active') ? 'active' : ''}" data-side-tab="${escapeHtml(b.dataset.tab)}">
+          <span class="flux-side-item-left">${TAB_ICON_SVG}<span>${escapeHtml(cleanLabel)}</span></span>
+          ${idx === 0 ? '<span class="flux-side-pill">●</span>' : ''}
+        </button>`;
+      })
+      .join('');
+    sideButtons = [...sideTabContainer.querySelectorAll('.flux-side-item[data-side-tab]')];
+  }
 
   function activate(tabId) {
     buttons.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
     panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === tabId));
+    sideButtons.forEach((sb) => sb.classList.toggle('active', sb.dataset.sideTab === tabId));
   }
 
   buttons.forEach((b) => {
     b.addEventListener('click', () => activate(b.dataset.tab));
+  });
+  sideButtons.forEach((sb) => {
+    sb.addEventListener('click', () => activate(sb.dataset.sideTab));
   });
 
   return activate;
@@ -109,6 +132,12 @@ export function mountTopbar({ activeClient, roleBadge, title }) {
           { id: 'telemetry', label: 'Public Telemetry', url: '/telemetry/' },
         ];
   }
+
+  const portalIcons = {
+    patient: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
+    verifier: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+    telemetry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+  };
 
   const bar = document.createElement('header');
   bar.className = 'topbar';
@@ -139,7 +168,7 @@ export function mountTopbar({ activeClient, roleBadge, title }) {
       ${
         activeClient === 'patient'
           ? ''
-          : `<button id="btn-connect-1am-all" class="wallet-pill" style="border-color: var(--accent); color: var(--accent);" title="Connect 1AM Wallet">
+          : `<button id="btn-connect-1am-all" class="wallet-pill" title="Connect 1AM Wallet">
                <span>Connect 1AM</span>
              </button>
              <button id="btn-connect-midnight" class="wallet-pill" title="1AM Midnight Status">
@@ -153,7 +182,69 @@ export function mountTopbar({ activeClient, roleBadge, title }) {
       }
     </div>
   `;
-  document.body.prepend(bar);
+
+  // Build Flux Obsidian Sidebar + Rounded Liquid Canvas Shell around existing DOM
+  const shell = document.createElement('div');
+  shell.className = 'flux-shell';
+
+  const sidebar = document.createElement('aside');
+  sidebar.className = 'flux-sidebar';
+  sidebar.innerHTML = `
+    <div>
+      <a class="flux-logo" href="${IS_MULTI_PORT_DEV ? '#' : '/'}" title="Portal Directory">
+        <span class="flux-logo-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24M2 12h6m8 0h6"/>
+          </svg>
+        </span>
+        <span class="flux-logo-text">
+          <span class="flux-logo-name">CareLink</span>
+          <span class="flux-logo-sub">Midnight · Cardano</span>
+        </span>
+      </a>
+
+      ${
+        navItems.length > 0
+          ? `<div class="flux-side-section">Public Portals</div>
+             <nav class="flux-side-nav" style="margin-bottom: 12px;">
+               ${navItems
+                 .map(
+                   (n) =>
+                     `<a href="${n.url}" class="flux-side-item ${n.id === activeClient ? 'active' : ''}">
+                        <span class="flux-side-item-left">${portalIcons[n.id] || TAB_ICON_SVG}<span>${escapeHtml(n.label)}</span></span>
+                        ${n.id === activeClient ? '<span class="flux-side-pill">Live</span>' : ''}
+                      </a>`
+                 )
+                 .join('')}
+             </nav>`
+          : ''
+      }
+
+      <div id="flux-side-tabs-label" class="flux-side-section" style="display:none;">Workspace</div>
+      <div id="flux-side-tabs" class="flux-side-nav"></div>
+    </div>
+
+    <div class="flux-lime-card">
+      <div class="flux-lime-card-title">Zero-PII ZK Shield</div>
+      <p class="flux-lime-card-desc">Salted Halo2 proofs on Midnight &amp; numeric-only telemetry on Cardano.</p>
+      <button type="button" id="btn-sidebar-explorer" class="flux-lime-cta">Inspect Blocks ↗</button>
+    </div>
+  `;
+
+  const canvas = document.createElement('div');
+  canvas.className = 'flux-canvas';
+  canvas.appendChild(bar);
+
+  const existingNodes = [...document.body.children].filter((el) => el.tagName !== 'SCRIPT');
+  existingNodes.forEach((node) => canvas.appendChild(node));
+
+  shell.appendChild(sidebar);
+  shell.appendChild(canvas);
+  document.body.prepend(shell);
+
+  document.getElementById('btn-sidebar-explorer')?.addEventListener('click', () => {
+    openChainExplorerModal();
+  });
 
   function renderWalletButtons() {
     const mnDot = document.getElementById('dot-midnight');
