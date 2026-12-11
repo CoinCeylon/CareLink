@@ -2,7 +2,7 @@
 
 # CareLink — Privacy-Preserving STI/STD ZK Credential & Clinic Operations Suite
 
-### Dual-Chain Healthcare Privacy Platform powered by **Midnight Preprod**, **Cardano Preprod (Plutus V3)**, and **1AM Wallet**
+### Dual-Chain Healthcare Privacy Platform powered by **Midnight**, **Cardano (Plutus V3)**
 
 [![Midnight](https://img.shields.io/badge/Midnight-Compact_0.36.1_%7C_Halo2_ZK-6366f1?style=for-the-badge)](#4-technical-approach--cryptography)
 [![Cardano](https://img.shields.io/badge/Cardano-Aiken_Plutus_V3_%2B_Lucid-0284c7?style=for-the-badge)](#4-technical-approach--cryptography)
