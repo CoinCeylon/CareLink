@@ -108,7 +108,7 @@ Open **`http://127.0.0.1:8080/`** (or use `npm start` for multi-port dev mode on
 4. *(Optional)* Click **Save Wallet Backup (`.json`)** on **My Certificates** to verify portable on-device backup & restore.
 
 ### Phase 4 — Physical NIC Check-In & Independent Per-Test Issuance (`/clinic/`)
-1. Return to **Clinic Operations** (`/clinic/`) → **Appointments & Queue**.
+1. Return to **Clinic Operations** (`/clinic/`) — make sure you are signed into **the same clinic account that the patient booked** (since each clinic workspace is strictly isolated) — and open **Appointments & Queue**.
 2. Click **Check-In** on the new booking, then click **Issue Cert**.
 3. Set **Outcome:** `NON_REACTIVE`, enter **Patient Physical NIC:** `199912345678`, keep the physical NIC check box ticked, and click **Sign & Issue Per-Test Certificate** → approve 1AM Wallet.
    - **Midnight Preprod:** Anchors only the salted credential commitment (zero raw NIC).
@@ -119,7 +119,7 @@ Open **`http://127.0.0.1:8080/`** (or use `npm start` for multi-port dev mode on
 ### Phase 5 — QR Challenge, Halo2 ZK Proof, Anti-Impersonation & Replay Protection (`/verifier/` & `/patient/`)
 1. Open **`http://localhost:8080/verifier/`** and click **Connect 1AM**.
 2. On **1. Create Challenge & QR**, click preset **HIV Negative (90d)** → click **Generate Challenge & QR Code**.
-   - **Local Testing Tip:** Because a phone camera cannot reach a `localhost` QR URL, simply **open the challenge link displayed beside the QR code** directly in your **Patient Health Wallet** browser window (it automatically pre-fills the Session ID).
+   - **Local Testing Tip:** Because a phone camera cannot reach a `localhost` QR URL, simply **copy the challenge link displayed beside the QR code and open it in the same browser window/profile where the patient received their certificate** (so their on-device wallet identity & certificates are loaded, with the Session ID automatically pre-filled).
 3. In **Patient Health Wallet** (`/patient/`):
    - Open **My Certificates** → click **Sync Issued Certificates** (observe both Health Pass cards).
    - Switch to **Share & Prove (ZK)**, select the **`HIV_1_2`** certificate (notice `SYPHILIS` is never disclosed!), confirm the Session ID is filled, click **Generate ZK Proof Package**, and click **Send Proof Directly to Verifier Desk**.
