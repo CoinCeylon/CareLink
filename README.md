@@ -159,10 +159,7 @@ Runs **CareLink (`:8080`)** and the real **Midnight Halo2 Proof Server (`:6300`)
 git clone https://github.com/pulinduone/unihack26.git
 cd unihack26
 
-# 2. (Optional) Configure environment variables (e.g., Blockfrost API key)
-cp .env.example .env
-
-# 3. Build and start the full stack
+# 2. Build and start the full stack (no .env or API keys required)
 docker compose up -d --build
 ```
 
@@ -191,11 +188,13 @@ npm run start:prod
 
 Open **`http://127.0.0.1:8080/`** (or run `npm start` for multi-port dev mode `:3001–:3005`).
 
-### Connecting 1AM Wallet (Optional for Live Preprod)
-CareLink works out of the box in **Prototype Mode** with zero wallet setup. To publish **live transactions to Midnight Preprod & Cardano Preprod**:
-1. Unlock the **1AM Wallet** browser extension on **Preprod** (funded with test `tADA` and `tDUST`).
-2. Click **Connect 1AM** in the top-right bar until both dots turn **green** (`1AM MN Live` & `1AM ADA Live`).
-3. In **Trusted Authority** (`/authority/`) → **Contract & Audit Log**, click **Deploy STI Contract Live to Midnight Preprod** once.
+### Connecting 1AM Wallet (Required for Live On-Chain Operations)
+**1AM Wallet** is required on the **Trusted Authority**, **Clinic Operations**, and **Verification Desk** portals to sign and broadcast live transactions to **Midnight Preprod** and **Cardano Preprod** *(Patients and Public Telemetry viewers do not need a wallet)*:
+1. Install and unlock the **1AM Wallet** browser extension, switch it to **Preprod**, and fund it with test **`tADA`** (Cardano) and **`tDUST`** (Midnight — if you hold `tNIGHT`, just ensure DUST generation is active in your wallet so `tDUST` is available for transaction fees).
+2. Click **Connect 1AM** in the top-right bar until both status dots turn **green** (`1AM MN Live` & `1AM ADA Live`).
+3. In **Trusted Authority** (`/authority/`) → **Contract & Audit Log**, confirm **Proof Server (`:6300`): ONLINE** and click **Deploy STI Contract Live to Midnight Preprod** once before onboarding or syncing clinics.
+
+> **Friendly Note on Live Testnet Operations:** Because CareLink interacts directly with live **Midnight Preprod** and **Cardano Preprod** networks (including real Halo2 proof generation and on-chain block confirmation), an operation may occasionally return an error if a previous transaction is still confirming, a wallet popup timed out, or a field needs adjustment. If an error appears, please review the on-screen message, resolve the indicated issue (for example, unlocking/reconnecting 1AM Wallet, waiting ~15 seconds for block confirmation, or refreshing a 6-digit TOTP code), and simply try the operation again.
 
 ### Portal Directory & Default Demo Credentials
 
