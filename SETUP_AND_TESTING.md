@@ -73,7 +73,7 @@ Open **`http://127.0.0.1:8080/`** (or use `npm start` for multi-port dev mode on
    - **`1AM MN Live`** (Midnight DApp Connector v4)
    - **`1AM ADA Live`** (Cardano CIP-30)
 
-> **Friendly Note on Live Testnet Operations:** Because CareLink interacts directly with live **Midnight Preprod** and **Cardano Preprod** networks (real Halo2 proof generation + on-chain block confirmation), an operation may occasionally show an error if a previous transaction is still confirming (~15s), a wallet popup timed out, or a field needs correction. If an error appears, please check the on-screen message, resolve what it indicates, and simply try the action again.
+> **Before You Start Testing (Live Testnet Tip):** Because CareLink interacts directly with live **Midnight Preprod** and **Cardano Preprod** networks (real Halo2 proof generation and on-chain block confirmation), transient timing or wallet-sync hiccups can occasionally occur. If an error appears during an operation, **please try retrying the action once first**; if the issue persists, review the on-screen error message, resolve the indicated cause (see [Troubleshooting](#6-troubleshooting) below), and retry.
 
 ---
 
@@ -108,7 +108,7 @@ Open **`http://127.0.0.1:8080/`** (or use `npm start` for multi-port dev mode on
 4. *(Optional)* Click **Save Wallet Backup (`.json`)** on **My Certificates** to verify portable on-device backup & restore.
 
 ### Phase 4 — Physical NIC Check-In & Independent Per-Test Issuance (`/clinic/`)
-1. Return to **Clinic Operations** (`/clinic/`) — make sure you are signed into **the same clinic account that the patient booked** (since each clinic workspace is strictly isolated) — and open **Appointments & Queue**.
+1. Return to **Clinic Operations** (`/clinic/`) — ensure you are signed into **the same clinic account that the patient booked** (since each clinic workspace is strictly isolated). **Refresh the page** to load the newly booked appointment in **Appointments & Queue**, and click **Connect 1AM** again to confirm both Midnight and Cardano wallet dots are green before issuing a certificate.
 2. Click **Check-In** on the new booking, then click **Issue Cert**.
 3. Set **Outcome:** `NON_REACTIVE`, enter **Patient Physical NIC:** `199912345678`, keep the physical NIC check box ticked, and click **Sign & Issue Per-Test Certificate** → approve 1AM Wallet.
    - **Midnight Preprod:** Anchors only the salted credential commitment (zero raw NIC).
@@ -152,6 +152,8 @@ Open **`http://127.0.0.1:8080/`** (or use `npm start` for multi-port dev mode on
 ---
 
 ## 6. Troubleshooting
+
+> **General Retry Rule:** If an on-chain action returns an error, **try repeating the operation once first** to rule out brief Preprod network or wallet-sync delays. If the error persists, match the message below, resolve the issue, and retry the action.
 
 | Issue | Resolution |
 | --- | --- |
