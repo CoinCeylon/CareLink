@@ -9,6 +9,7 @@
 [![Cardano](https://img.shields.io/badge/Cardano-Aiken_Plutus_V3_%2B_Lucid-0284c7?style=for-the-badge)](#4-technical-overview)
 [![MFA](https://img.shields.io/badge/Admin_MFA-RFC_6238_TOTP-151619?style=for-the-badge)](#2-key-features)
 [![Zero PII](https://img.shields.io/badge/On--Chain_PII-ZERO_RAW_NIC-22c55e?style=for-the-badge)](#4-technical-overview)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](./LICENSE)
 
 *Prove a specific sexual health test result in seconds—without revealing your medical history, clinic visits, or storing your National ID on-chain—while giving public health authorities real-time, tamper-proof disease and test-kit telemetry.*
 
@@ -270,3 +271,9 @@ Watch the full end-to-end live demonstration of **CareLink** (Governance + TOTP 
 - **Recompile Cardano Aiken validator:** `cd contracts/cardano && aiken build`
 
 </details>
+
+---
+
+## License
+
+This project is open-sourced under the **[Apache License 2.0](./LICENSE)**.

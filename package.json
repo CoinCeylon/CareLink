@@ -1,7 +1,7 @@
 {
   "name": "sti-zk-midnight-cardano",
   "version": "1.0.0",
-  "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "description": "Privacy-Preserving STI/STD ZK Credential & Clinic Operations System (Midnight + Cardano)",
   "scripts": {
