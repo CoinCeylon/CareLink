@@ -46,6 +46,7 @@ Routine STI/STD testing and verification are trapped between **privacy, trust, a
 ## 2. Key Features
 
 - **Per-Test Selective Disclosure:** Proving `HIV_1_2 == NON_REACTIVE` never leaks any other test the patient has taken (e.g., a separate `SYPHILIS` result stays 100% hidden).
+- **Open, Permissionless Verification:** No special verifier registration is required—anyone (from a consenting partner seeking peace of mind before an intimate interaction to a travel or clinical screening desk) can generate a single-use QR challenge and cryptographically verify a proof in seconds.
 - **Anti-Impersonation & Zero-Fee Pre-Flight Rejection:** During verification, the presenter's physical NIC is matched against the selectively disclosed NIC inside the ZK proof. Mismatched NICs and replayed proofs are rejected immediately before spending any blockchain fee.
 - **Verifier-Scoped Nullifier Replay Protection:** Prevents a proof from being reused while keeping a patient's proofs unlinkable across different verifiers.
 - **Real Midnight Compact + Halo2 Proof Pipeline:** Executes compiled `sti_credential.compact` circuits (including an on-chain **ZK Authority Guard** on `setClinicStatus`) and generates/verifies real Halo2 proofs via the Docker Midnight Proof Server (`:6300`).
@@ -63,7 +64,7 @@ Routine STI/STD testing and verification are trapped between **privacy, trust, a
 | **Patients & Everyday Citizens** | Get tested without fear of data leaks or stigma; prove a specific negative result on any phone with zero crypto knowledge, zero gas fees, and full control over what is disclosed. |
 | **Sexual Health Clinics & Hospitals** | Streamline appointment queues, enforce slot/daily capacities, automate kit-stock tracking with low-stock alerts, and issue tamper-proof digital credentials in one click. |
 | **Ministries of Health & Epidemiologists** | Access real-time, cryptographically auditable disease positive counts and clinic kit stock levels across regions—without ever touching sensitive patient PII. |
-| **Authorized Verifiers (Travel, Visa, Clinical Trials, Screening Desks)** | Verify recent test results in seconds via QR code with cryptographic certainty, anti-impersonation NIC checks, and instant revocation/clinic-suspension enforcement. |
+| **Anyone Verifying Status (Partners, Individuals & Screening Desks)** | Permissionless, no-approval verification: consenting partners can privately confirm recent negative results before intimate interactions, and travel/visa or clinical trial desks can verify screening status via QR code with anti-impersonation NIC checks and instant revocation enforcement. |
 
 ---
 
@@ -138,7 +139,7 @@ CareLink is designed from day one to transition smoothly from a hackathon protot
 - **Zero-Barrier Patient Adoption:** Because patients never need wallets, seed phrases, or crypto tokens to book tests or prove results on their phones, clinics can roll out CareLink immediately alongside existing workflows without digital literacy barriers.
 - **Sustainable Operating Model (B2G & B2B):**
   - **Public Health Grants & Ministry Sponsorship:** National STD/AIDS control programs and NGOs fund clinic onboarding and minimal `tADA`/`tDUST` operational sponsorships in exchange for real-time, tamper-proof epidemiological dashboards and kit-shortage alerts.
-  - **Verifier API Licensing:** Travel/visa agencies, maritime/aviation employers, and clinical trial operators pay a small SaaS/verification subscription for high-volume QR screening desks—making the network financially self-sustaining while keeping patient testing 100% free.
+  - **Enterprise Verifier API Licensing:** While peer-to-peer personal verification remains **100% free and open**, high-volume institutional desks (travel/visa agencies, maritime/aviation employers, and clinical trial operators) can subscribe to managed verification APIs—making the network financially self-sustaining while keeping patient testing and personal checks free.
 - **Regulatory Alignment by Architecture:** Because **zero raw NICs, names, or diagnoses** ever touch Midnight or Cardano, CareLink naturally aligns with **GDPR**, **HIPAA**, and national health-data protection laws—eliminating the breach liability of centralized medical databases.
 - **Modular Roadmap Beyond the Hackathon:**
   - Native mobile app wrapping the Patient Wallet with **iOS Secure Enclave / Android Keystore** hardware key storage.
