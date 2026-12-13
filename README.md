@@ -208,6 +208,10 @@ Open **`http://127.0.0.1:8080/`** (or run `npm start` for multi-port dev mode `:
 | **4. Verification Desk** | `/verifier/` | *No login* | Create QR challenge, test wrong-NIC rejection, valid Halo2 verify & replay block |
 | **5. Public Health Telemetry** | `/telemetry/` | *No login* | View live Cardano Plutus V3 disease tallies, kit stock & Zero-PII Block Explorer |
 
+> **Tip for Local Testing (Verification QR & Admin MFA):**
+> - **Verification QR:** When running locally on `localhost`, a phone camera cannot reach a `localhost` QR URL—simply open the challenge link displayed beside the QR code in your **Patient Health Wallet** browser window (it automatically pre-fills the Session ID for 1-tap proof handoff). Scanning the QR from a phone works once hosted on a LAN IP or public domain.
+> - **Clinic Onboarding MFA:** If you plan to test onboarding a new clinic in **Trusted Authority** (`/authority/`), keep an authenticator app (such as Google Authenticator or Authy) handy to scan the **Authenticator QR Setup** once and enter the live 6-digit TOTP code.
+
 ### Quick Test Verification
 Run the automated end-to-end suite at any time:
 ```bash
